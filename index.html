@@ -931,7 +931,7 @@ const INFO = {
     "<p>The figure for a mix is the average, weighted by allocation.</p>",
   reinvested: "<p>Dividends the ETF <b>keeps and reinvests</b>, per year, as a % of its price. They are already part of that price.</p>" +
     "<p>0% for distributing ETFs. Accumulating index funds show the dividend yield of their index.</p>" +
-    "<p>The figure for a mix is the average, weighted by allocation.</p><hr><p>\u2248 means an estimate from the 2025 annual report.</p>",
+    "<p>The figure for a mix is the average, weighted by allocation.</p><hr><p>The Avantis figure is an estimate from the 2025 annual report.</p>",
   top10: TOP10_NOTE,
   top10Column: labelList("ETF rows: combined weight of the fund's 10 largest holdings.", "Total: not an average of the rows.") + "<hr>" + TOP10_NOTE,
   na: NA_NOTE,
@@ -1265,7 +1265,7 @@ function buildTable() {
       </td>
       <td class="num">${e.ter.toFixed(2)}%</td>
       <td class="num">${e.paidOut.toFixed(2)}%</td>
-      <td class="num">${e.estimate ? "&asymp; " : ""}${e.reinvested.toFixed(2)}%</td>
+      <td class="num">${e.reinvested.toFixed(2)}%</td>
       <td class="num">${e.top10.toFixed(2)}%</td>
       <td class="num">${e.regions.NA.toFixed(1)}%</td>
       <td class="num">${e.regions["EU (+UK)"].toFixed(1)}%</td>
