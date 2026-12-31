@@ -306,11 +306,15 @@
   .side .kpi button.info.info { position: absolute; top: 4px; right: 5px; margin: 0; }
   /* Fixed and outside the cards, so a scrolling table can't cut it off. The script sets its place. */
   #info-tip {
-    position: fixed; top: 0; left: 0; z-index: 30; width: max-content; overflow-y: auto; white-space: pre-line;
+    position: fixed; top: 0; left: 0; z-index: 30; width: max-content; overflow-y: auto;
     padding: 10px 12px; background: #fff; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.16); font-size: 0.84rem; line-height: 1.45;
   }
   #info-tip:empty { opacity: 0; pointer-events: none; }
+  #info-tip p, #info-tip ul { margin: 0; padding: 0; list-style: none; }
+  #info-tip * + p, #info-tip * + ul { margin-top: 8px; }
+  #info-tip li + li { margin-top: 3px; }
+  #info-tip hr { margin: 9px 0; border: none; border-top: 1px solid var(--line-strong); }
 
   /* Touch screens can't drag the row handle reliably, so they get up and down buttons instead. */
   .move { display: none; }
@@ -898,40 +902,38 @@ const HOLDINGS = {
 };
 // END HOLDINGS
 
-const TOP10_NOTE = "Combined weight of the 10 largest companies in the mix. Share classes of a company are combined. " +
-  "Holdings data: 30 Dec 2026; Vanguard 30 Nov 2026, before the December index changes. " +
-  "With 100% in one fund it can differ from the Top 10 column, which counts share classes separately and can have another date. " +
-  "n/a: unavailable, because a fund in the mix has no holdings data.";
-
 // The texts behind the (i) buttons. Each describes what the code below works out, so change them together.
+// They are HTML: fixed text only, never something the user typed. Short ones are plain, longer ones have paragraphs and lists.
+const labelList = (...items) => "<ul>" + items.map(t => "<li>" + t.replace(/^[^:]+:/, "<b>$&</b>") + "</li>").join("") + "</ul>";
+const TOP10_NOTE = "<p>Combined weight of the <b>10 largest companies in the mix</b>. Share classes of a company are combined.</p>" +
+  "<p>With 100% in one fund it can differ from the Top 10 column, which counts share classes separately.</p>";
 const NA_NOTE = "NA: North America, which is the United States and Canada.";
 const EU_NOTE = "EU (+UK): the United Kingdom, the eurozone and the rest of Europe, including Switzerland, Norway and Turkey.";
 const APAC_NOTE = "APAC: Asia-Pacific, which is Japan, Australasia and the rest of developed and emerging Asia.";
-const REGION_NOTE = "Where the companies in the mix are based, weighted by allocation.\n" +
-  [NA_NOTE, EU_NOTE, APAC_NOTE, "SA: Latin America, including Mexico.", "AF + ME: Africa and the Middle East."].join("\n");
-const SECTOR_NOTE = "What the companies in the mix do, weighted by allocation. The sectors are Morningstar's. The two State Street " +
-  "funds use another system (GICS), placed under the same names, so their split is not strictly comparable.";
-const CAP_NOTE = "Company size, measured by total stock market value (market cap). The size groups are Morningstar's: " +
-  "large includes giant companies and small includes micro companies. " +
-  "For the two State Street funds the split is from before their late-November 2026 index changes.";
-const CHART_NOTE = "\nParts of 0.05% or less are left out and the rest is scaled to 100%. Bar lengths are relative to the largest part.";
+const REGION_NOTE = "<p>Where the companies in the mix are based, weighted by allocation.</p>" +
+  labelList(NA_NOTE, EU_NOTE, APAC_NOTE, "SA: Latin America, including Mexico.", "AF + ME: Africa and the Middle East.");
+const SECTOR_NOTE = "<p>What the companies in the mix do, weighted by allocation. Sector names are Morningstar's.</p>";
+const CAP_NOTE = "<p>Company size, measured by total stock market value (<b>market cap</b>). The size groups are Morningstar's:</p>" +
+  labelList("Large: includes giant companies.", "Small: includes micro companies.");
+const CHART_NOTE = "<hr><p>Parts of 0.05% or less are left out and the rest is scaled to 100%. Bar lengths are relative to the largest part.</p>";
 const INFO = {
-  presets: "A preset stores the allocations, which ETFs are hidden and the order of the ETFs. A hidden ETF is stored as 0%. " +
-    "Presets are kept in this browser only. Manage can export them to a file and import them from one.",
-  allocation: "The share of each ETF in the mix. If the total is not 100%, all other figures are worked out as if it were scaled to 100%. " +
-    "A hidden ETF counts as 0%, and its percentage returns when it is shown again.",
-  sort: "Name sorts from A to Z, Allocation from largest to smallest. A filled button means the rows are in that order now. " +
-    "Rows stay in place when an allocation changes. Rebalancing and Compare use the same order.",
-  ter: "Total expense ratio: the yearly costs of the fund, as a % of the amount invested in it. They are taken out of the fund itself. " +
-    "The total is the average, weighted by allocation.",
+  presets: "<p>A preset stores the allocations, which ETFs are hidden and the order of the ETFs. A hidden ETF is stored as 0%.</p>" +
+    "<p>Presets are kept in this browser only. <b>Manage</b> can export them to a file and import them from one.</p>",
+  allocation: "<p>The share of each ETF in the mix. If the total is not 100%, all other figures are worked out as if it were scaled to 100%.</p>" +
+    "<p>A <b>hidden ETF</b> counts as 0%, and its percentage returns when it is shown again.</p>",
+  sort: labelList("Name: from A to Z.", "Allocation: from largest to smallest.") +
+    "<p>A filled button means the rows are in that order now. Rows stay in place when an allocation changes.</p>" +
+    "<p>Rebalancing and Compare use the same order.</p>",
+  ter: "<p><b>Total expense ratio:</b> the yearly costs of the fund, as a % of the amount invested in it. They are taken out of the fund itself.</p>" +
+    "<p>The total is the average, weighted by allocation.</p>",
   blendedTer: "The average yearly fund costs (TER) of the ETFs in the mix, weighted by allocation.",
-  paidOut: "Dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs. " +
-    "The figure for a mix is the average, weighted by allocation.",
-  reinvested: "Dividends the ETF keeps and reinvests, per year, as a % of its price. They are already part of that price. " +
-    "0% for distributing ETFs. Accumulating index funds show the dividend yield of their index. " +
-    "The figure for a mix is the average, weighted by allocation.\n\u2248 means an estimate from the 2025 annual report.",
+  paidOut: "<p>Dividends the ETF <b>pays to you in cash</b>, per year, as a % of its price. 0% for accumulating ETFs.</p>" +
+    "<p>The figure for a mix is the average, weighted by allocation.</p>",
+  reinvested: "<p>Dividends the ETF <b>keeps and reinvests</b>, per year, as a % of its price. They are already part of that price.</p>" +
+    "<p>0% for distributing ETFs. Accumulating index funds show the dividend yield of their index.</p>" +
+    "<p>The figure for a mix is the average, weighted by allocation.</p><hr><p>\u2248 means an estimate from the 2025 annual report.</p>",
   top10: TOP10_NOTE,
-  top10Column: "ETF rows: combined weight of the fund's 10 largest holdings.\nTotal: not an average of the rows. " + TOP10_NOTE,
+  top10Column: labelList("ETF rows: combined weight of the fund's 10 largest holdings.", "Total: not an average of the rows.") + "<hr>" + TOP10_NOTE,
   na: NA_NOTE,
   eu: EU_NOTE,
   apac: APAC_NOTE,
@@ -941,24 +943,24 @@ const INFO = {
   capsCard: CAP_NOTE + CHART_NOTE,
   regions: REGION_NOTE,
   sectors: SECTOR_NOTE,
-  rebCash: "New money, on top of what the ETFs are worth now. If this is empty and Buy only is on, the table uses the smallest amount " +
-    "that reaches the target by only buying, if that is possible.",
-  rebBuyOnly: "On: nothing is sold. If the amount is too small to reach the target, it goes to the ETFs that are the most euros short, " +
-    "and the ETFs bought all end up the same number of euros below their target.\n" +
-    "Off: ETFs above their target are sold and ETFs below it are bought, so the target is reached exactly.",
-  rebValue: "What you own of each ETF now, in euros. Pasting a column of values fills the box you paste into and the ones below it. " +
-    "Hidden ETFs are not counted.",
+  rebCash: "<p><b>New money</b>, on top of what the ETFs are worth now.</p>" +
+    "<p>If this is empty and <b>Buy only</b> is on, the table uses the smallest amount that reaches the target by only buying, if that is possible.</p>",
+  rebBuyOnly: "<p><b>On:</b> nothing is sold. If the amount is too small to reach the target, it goes to the ETFs that are the most euros short, " +
+    "and the ETFs bought all end up the same number of euros below their target.</p>" +
+    "<p><b>Off:</b> ETFs above their target are sold and ETFs below it are bought, so the target is reached exactly.</p>",
+  rebValue: "<p>What you own of each ETF now, in euros. Hidden ETFs are not counted.</p>" +
+    "<p><b>Pasting a column of values</b> fills the box you paste into and the ones below it.</p>",
   rebNow: "The share of each ETF in the total value now.",
   rebTarget: "The allocation in Overview, scaled to 100%. Hidden ETFs have no target.",
-  rebTrade: "What to buy or sell of each ETF, in euros. Amounts are not rounded to whole shares, and trading costs and taxes are not included. " +
-    "The total is everything bought minus everything sold.",
+  rebTrade: "<p>What to buy or sell of each ETF, in euros. The total is everything bought minus everything sold.</p>" +
+    "<p>Amounts are <b>not rounded</b> to whole shares, and trading costs and taxes are <b>not included</b>.</p>",
   rebAfter: "Value now, plus what is bought or minus what is sold.",
   rebAfterPct: "The share of each ETF in the total value after buying and selling. With Buy only on, it can differ from Target %.",
-  compare: "The first menu is the First mix, the second menu the Second. Current mix is what is set in Overview. " +
-    "The benchmark is 100% iShares Core MSCI World. Each mix is scaled to 100%.\n" +
-    "Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.",
-  difference: "Second minus First, in percentage points: from 20% to 25% is +5.00. Worked out before rounding, " +
-    "so it can be 0.01 off from the figures shown. n/a: one of the two figures is unavailable."
+  compare: labelList("First: the mix in the first menu.", "Second: the mix in the second menu.", "Current mix: what is set in Overview.",
+    "Benchmark: 100% iShares Core MSCI World.") + "<p>Each mix is scaled to 100%.</p>" +
+    "<hr><p>Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.</p>",
+  difference: "<p><b>Second minus First</b>, in percentage points: from 20% to 25% is +5.00.</p>" +
+    "<p>Worked out before rounding, so it can be 0.01 off from the figures shown.</p>"
 };
 const infoButton = (key, label) =>
   `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="false">i</button>`;
@@ -1000,7 +1002,7 @@ document.addEventListener("click", ev => {
   if (!button || again) return;
   infoFrom = button;
   button.setAttribute("aria-expanded", true);
-  infoTip.textContent = INFO[button.dataset.info];
+  infoTip.innerHTML = INFO[button.dataset.info];
   infoTip.scrollTop = 0;
   placeInfo();
 });
