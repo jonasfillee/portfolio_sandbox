@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Sandbox</title>
+<style>
+  :root {
+    --bg: #f6f7f6;
+    --card: #ffffff;
+    --ink: #191d1a;
+    --muted: #657067;
+    --line: #e4e8e4;
+    --line-strong: #cdd5ce;
+    --brand: #1f5c3a;
+    --brand-soft: #eef5f0;
+    --header: var(--brand);
+    --accent: var(--brand);
+    --border: var(--line);
+    --s1: #257de0;
+    --s2: #f47230;
+    --good: #006c10;
+    --bad: #b3261e;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0 auto; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 20px 48px; }
+
+  .topbar { padding: 28px 0 16px; }
+  .topbar h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+  .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 8px 0; margin-bottom: 16px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.86rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; }
+  nav a:hover { background: var(--brand-soft); color: var(--brand); }
+
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .presets button {
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 7px 16px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+  }
+  .presets button:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  .summary-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 520px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .label { font-size: 0.78rem; color: var(--muted); }
+  .kpi .val { font-size: 1.55rem; font-weight: 650; letter-spacing: -0.02em; margin-top: 2px; }
+
+  .card, .chart-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 16px; scroll-margin-top: 60px;
+  }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
+  h2 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; }
+  h3 { margin: 0 0 10px; font-size: 0.92rem; }
+  .hint { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  th { text-align: left; padding: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:hover { background: #fafbfa; }
+  .num { text-align: right; white-space: nowrap; }
+  .etf-name { font-weight: 600; min-width: 170px; }
+  .isin { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); margin-top: 1px; }
+  .total-row { background: var(--brand-soft); font-weight: 700; }
+  .total-row td { border-bottom: none; }
+
+  input.alloc-num, select, dialog input {
+    border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 8px;
+    background: #fff; color: var(--ink); font-size: 0.86rem;
+  }
+  input.alloc-num { width: 66px; text-align: right; font-weight: 600; }
+  input.alloc-num.money { width: 120px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  input[type="range"] { width: 110px; margin-right: 8px; accent-color: var(--brand); vertical-align: middle; }
+  input[type="checkbox"] { accent-color: var(--brand); vertical-align: -2px; }
+  .stepper { display: inline-flex; flex-direction: column; vertical-align: middle; margin: 0 2px; }
+  .stepper button { border: 1px solid var(--line-strong); background: #fff; color: var(--muted); cursor: pointer; font-size: 0.5rem; line-height: 1; padding: 3px 5px; }
+  .stepper button:first-child { border-radius: 4px 4px 0 0; }
+  .stepper button:last-child { border-radius: 0 0 4px 4px; border-top: none; }
+
+  .ok, .warn { font-size: 0.82rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
+  .ok { display: inline-block; color: var(--good); background: #e8f5e9; }
+  .warn { display: none; color: var(--bad); background: #fdecea; border-radius: 10px; }
+  .btn-normalize { margin-left: 8px; background: var(--brand); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+
+  .charts-grid, .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .charts-grid .chart-card { margin: 0 0 16px; }
+  .rank-row { display: grid; grid-template-columns: 160px 1fr 48px; align-items: center; gap: 10px; padding: 5px 0; font-size: 0.83rem; }
+  .rank-track .bar-fill { min-width: 2px; }
+  .rank-row strong { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+
+  .two-col select { width: 100%; font-weight: 600; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--brand); }
+  .bar-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.83rem; margin: 22px 0 10px; }
+  .bar-legend .swatch, .bar-fill.a, .bar-fill.b { background: var(--s1); }
+  .bar-legend .swatch.b, .bar-fill.b { background: var(--s2); }
+  .cmp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .cmp-kpi { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .cmp-kpi .label { font-size: 0.78rem; color: var(--muted); }
+  .cmp-kpi .val { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .cmp-kpi .swatch { background: var(--s1); }
+  .cmp-kpi .swatch.b { background: var(--s2); }
+  .bar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px 32px; }
+  .bar-row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 8px; padding: 5px 0; font-size: 0.78rem; }
+  .bar-line { display: flex; align-items: center; gap: 6px; height: 11px; margin: 1px 0; }
+  .bar-track, .rank-track { flex: 1; }
+  .bar-fill { height: 9px; border-radius: 0 4px 4px 0; }
+  .bar-val { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .group-head th { padding-top: 22px; font-size: 0.9rem; color: var(--ink); }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+
+  /* Color */
+  :root { --bg: #eef3fb; --brand: #3b49c4; --brand-soft: #eceefd; --line: #e0e5f2; --line-strong: #c9d1e8; }
+  .topbar {
+    margin-top: 20px; padding: 28px 30px; border-radius: 16px; color: #fff;
+    background: linear-gradient(120deg, #2b2f8f 0%, #3567d6 55%, #0f9f8f 100%);
+  }
+  .topbar p { color: rgba(255,255,255,0.88); }
+  nav a { color: var(--brand); }
+  .presets button { background: var(--brand-soft); border-color: #c5cbf5; color: var(--brand); }
+  .presets button:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  .kpi { border: none; border-top: 4px solid var(--c); background: color-mix(in srgb, var(--c) 13%, #fff); }
+  .kpi:nth-child(1) { --c: #6a4ce2; }
+  .kpi:nth-child(2) { --c: #ec4647; }
+  .kpi:nth-child(3) { --c: #008a17; }
+  .kpi:nth-child(4) { --c: #f47230; }
+  .kpi:nth-child(5) { --c: #257de0; }
+  .kpi:nth-child(6) { --c: #00b894; }
+  .kpi .val { color: color-mix(in srgb, var(--c) 70%, #000); }
+
+  .card, .chart-card { border-top: 4px solid var(--c, var(--brand)); box-shadow: 0 2px 10px rgba(43,47,143,0.07); }
+  #breakdown .chart-card:first-child { --c: #f47230; }
+  #breakdown .chart-card:last-child { --c: #6a4ce2; }
+  #rebalance { --c: #00a888; }
+  #compare { --c: #ee7fac; }
+  th { background: var(--brand-soft); color: var(--brand); }
+  .group-head th { background: #fff; }
+  tbody tr:hover { background: #f6f7fe; }
+  .total-row, .total-row:hover { background: #2b2f8f; color: #fff; }
+
+  /* One color per ETF. */
+  #etf-rows tr, #reb-rows tr { --c: #257de0; }
+  #etf-rows tr[data-etf="1"], #reb-rows tr[data-etf="1"] { --c: #f47230; }
+  #etf-rows tr[data-etf="2"], #reb-rows tr[data-etf="2"] { --c: #00b894; }
+  #etf-rows tr[data-etf="3"], #reb-rows tr[data-etf="3"] { --c: #f2a600; }
+  #etf-rows tr[data-etf="4"], #reb-rows tr[data-etf="4"] { --c: #ee7fac; }
+  #etf-rows tr[data-etf="5"], #reb-rows tr[data-etf="5"] { --c: #008a17; }
+  #etf-rows tr[data-etf="6"], #reb-rows tr[data-etf="6"] { --c: #8e24aa; }
+  #etf-rows .etf-name, #reb-rows .etf-name { box-shadow: inset 5px 0 0 var(--c); padding-left: 16px; }
+  /* Darkened a bit: with a light accent color the browser draws the slider track dark grey. */
+  #etf-rows input[type="range"] { accent-color: color-mix(in srgb, var(--c) 72%, #000); }
+  .rank-track { background: #eef1f8; border-radius: 0 6px 6px 0; }
+  .rank-track .bar-fill { height: 12px; border-radius: 0 6px 6px 0; }
+
+  /* Tabs: one section at a time. */
+  [hidden] { display: none !important; }
+  /* The address names the open tab; without this the browser scrolls past the header to reach it. */
+  #overview, #rebalance, #compare { scroll-margin-top: 3000px; }
+  nav a[aria-current="page"] { background: var(--brand); color: #fff; }
+
+  /* Overview fills the screen: table across the full width, regions and sectors below it. */
+  .container { display: flow-root; max-width: none; padding: 0 24px 14px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 14px; padding: 14px 16px 14px 24px; border-radius: 14px; }
+  .topbar h1 { font-size: 1.45rem; }
+  .topbar p { margin: 2px 0 0; font-size: 0.86rem; }
+  .summary-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+  .kpi { min-width: 150px; padding: 8px 16px; color: var(--ink); background: color-mix(in srgb, var(--c) 13%, #fff); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 10px 0; }
+  nav { position: static; margin: 0; padding: 0; border: none; }
+  .presets { flex: 1; margin: 0; justify-content: flex-end; }
+  .card, .chart-card { margin-bottom: 12px; }
+  #rebalance, #compare { margin-bottom: 0; }
+  #overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #overview .card, #overview .chart-card { margin: 0; padding: 14px 18px; }
+  #overview .card-head { margin-bottom: 8px; }
+  #overview table { font-size: 0.95rem; }
+  #overview th { padding: 7px 10px; font-size: 0.8rem; }
+  #overview td { padding: 8px 10px; }
+  #overview .etf-name { padding-left: 18px; }
+  /* Sized from the card, not the window (vw), so browser zoom doesn't change how the rows wrap. */
+  #allocation { container-type: inline-size; }
+  #overview input[type="range"] { width: clamp(100px, 11cqw, 320px); margin-right: 10px; }
+  #overview .stepper button { padding: 2px 5px; }
+  #breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  #breakdown .chart-card { display: flex; flex-direction: column; }
+  #regionBars, #sectorBars, #capBars { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  #breakdown .rank-row { grid-template-columns: 170px 1fr 52px; padding: 2px 0; font-size: 0.86rem; }
+  #breakdown .bar-fill { height: 10px; }
+  #regionBars .rank-row { flex: 1; }
+  #regionBars .bar-fill { height: 18px; }
+  @media (max-width: 800px) { #breakdown { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Three breakdowns side by side; sectors has the longest names, so it gets more room. */
+  #breakdown { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+  #breakdown .chart-card:nth-child(2) { --c: #6a4ce2; }
+  #breakdown .chart-card:nth-child(3) { --c: #008a17; }
+  #regionBars .rank-row { grid-template-columns: 80px 1fr 52px; }
+  #capBars .rank-row { flex: 1; grid-template-columns: 50px 1fr 52px; }
+  #capBars .bar-fill { height: 18px; }
+  @media (max-width: 800px) { #breakdown { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Header on one line; TER and top 10 weight sit under market cap. */
+  .topbar { justify-content: flex-start; padding: 12px 24px; }
+  .topbar > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+  .topbar p { margin: 0; }
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  #overview #cap-card { flex: 1; --c: #008a17; }
+  .side .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .side .kpi { min-width: 0; padding: 12px; box-shadow: 0 2px 10px rgba(43,47,143,0.07); }
+  .side .kpi .val { font-size: 1.7rem; }
+
+  .hide-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; }
+  .hide-bar button, .hide-etf { border: 1px solid var(--line-strong); background: #fff; color: var(--brand); border-radius: 999px; cursor: pointer; font-size: 0.76rem; font-weight: 600; padding: 2px 10px; }
+  .hide-bar button:hover, .hide-etf:hover { background: var(--brand-soft); border-color: var(--brand); }
+  .hide-etf { float: right; margin: 6px 0 0 8px; color: var(--muted); }
+
+  /* Preset chips, and the two preset tools after a divider. */
+  .presets .preset[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .presets .tool { background: none; border: 1px solid transparent; color: var(--muted); padding: 4px 10px; }
+  .presets .preset + .tool { margin-left: 6px; }
+  .presets .save { border: 1px dashed var(--line-strong); color: var(--brand); }
+
+  .manager { width: 600px; max-width: 95vw; padding: 20px; }
+  .manager h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .manager ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+  .manager li { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
+  .manager li.empty { border-style: dashed; color: var(--muted); font-size: 0.86rem; padding: 14px; }
+  .preset-line { display: flex; align-items: center; gap: 6px; }
+  .manager .handle { cursor: grab; color: var(--muted); padding: 0 4px; }
+  .manager .name { flex: 1; min-width: 0; font-weight: 600; border-color: transparent; }
+  .manager .name:hover, .manager .name:focus { border-color: var(--line-strong); }
+  .manager .sum { font-size: 0.8rem; color: var(--muted); min-width: 48px; text-align: right; }
+  .manager .sum.off { color: var(--bad); font-weight: 700; }
+  .manager button { border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; padding: 5px 10px; }
+  .manager button:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+  .manager button:disabled { opacity: 0.3; cursor: default; }
+  .manager .edit { min-width: 54px; color: var(--brand); }
+  .editor { border-top: 1px solid var(--line); margin-top: 8px; padding: 8px 4px 4px; }
+  .edit-row { display: grid; grid-template-columns: 1fr auto 80px; align-items: center; gap: 12px; padding: 3px 0; font-size: 0.84rem; }
+  .edit-row input:disabled { opacity: 0.4; }
+  .editor > button { margin-top: 8px; }
+  .dlg-error { color: var(--bad); font-size: 0.84rem; font-weight: 600; margin: 6px 0 0; }
+  .dlg-foot { display: flex; gap: 8px; margin-top: 12px; }
+  .dlg-foot .push { margin-left: auto; }
+  .manager .dlg-foot .primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  /* The total badge and the taller warning take the same height, so neither moves the page. */
+  #overview #allocation .card-head { min-height: 32px; }
+  #allocation .warn { padding: 2px 4px 2px 12px; line-height: 1.3; }
+  #allocation .btn-normalize { padding: 3px 10px; }
+  .drag { float: left; border: none; background: none; color: var(--muted); cursor: grab; font-size: 0.95rem; padding: 6px 10px 6px 0; }
+  .drag:hover { color: var(--brand); }
+  .manager .etf { flex: 1; font-size: 0.86rem; }
+  .manager details { margin-top: 8px; }
+  .manager details ol { margin-top: 8px; }
+  .sort { display: inline-flex; align-items: center; gap: 4px; padding: 3px; margin-right: 10px; background: var(--brand-soft); border-radius: 10px; }
+  .sort em { font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--brand); padding: 0 6px; }
+  .sort button { border: 1px solid var(--line-strong); background: #fff; color: var(--brand); border-radius: 7px; cursor: pointer; font-size: 0.76rem; font-weight: 600; padding: 2px 10px; }
+  .sort button:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .picker { position: relative; }
+  #picker-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: 340px; padding: 10px; background: #fff; border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); }
+  #picker-search { width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 8px; font-size: 0.84rem; }
+  #picker-list { max-height: 280px; overflow-y: auto; margin: 8px 0; font-size: 0.84rem; color: var(--ink); }
+  #picker-list label { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  #picker-list label:hover { background: var(--brand-soft); }
+  #picker-list span { flex: 1; }
+  #picker-list small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .picker-foot { display: flex; gap: 6px; }
+  /* Room for all 11 sectors, so empty charts don't change the page size. */
+  #sectorBars { min-height: 292px; }
+  .sort button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  /* Touch screens can't drag the row handle reliably, so they get up and down buttons instead. */
+  .move, .phone-only { display: none; }
+  @media (pointer: coarse) {
+    .drag { display: none; }
+    .move { display: inline-flex; gap: 4px; float: right; margin-left: 6px; }
+    .move button { width: 40px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--brand); font-size: 0.8rem; }
+    button { touch-action: manipulation; }  /* tapping quickly doesn't zoom in */
+    input[type="range"] { touch-action: pan-y; }
+  }
+
+  /* Phones: one column, and each table row becomes a card. The width must match PHONE in the script. */
+  @media (pointer: coarse) and (max-width: 960px) {
+    html { -webkit-text-size-adjust: 100%; }
+    .container { padding: 0 12px 24px; }
+    .topbar { margin-top: 12px; padding: 12px 16px; }
+    .toolbar > nav, .toolbar > .presets { flex: 1 1 100%; justify-content: flex-start; }
+    nav a { flex: 1; text-align: center; padding: 11px 6px; }
+    nav a:not([aria-current]) { background: var(--brand-soft); }
+    .presets button, .hide-bar button, .sort button, .hide-etf, .btn-normalize, .manager button { min-height: 40px; padding: 6px 12px; font-size: 0.84rem; }
+    .card, .chart-card, #overview .card, #overview .chart-card { padding: 14px 12px; }
+    /* Below 16px, iPhones zoom in when a field gets the focus. */
+    input.alloc-num, select, dialog input, #picker-search { font-size: 16px; min-height: 40px; }
+    input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; vertical-align: -5px; }
+    #rebalance label { padding: 6px 0; }
+    summary { padding: 10px 0; }
+    .phone-only { display: block; }
+    .phone-only p { margin: 0 0 8px; font-size: 0.85rem; }
+
+    /* The total stays in view while the cards below it scroll. Both versions are equally tall, so nothing jumps. */
+    #allocation { display: flex; flex-direction: column; }
+    #allocation .card-head { display: contents; }
+    #allocation h2, .hide-bar, .sort { margin: 0 0 10px; }
+    .sort { align-self: flex-start; }
+    #allocation .ok, #allocation .warn { position: sticky; top: 6px; z-index: 4; min-height: 72px; margin-bottom: 10px; padding: 6px 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    #allocation .ok { padding-top: 25px; text-align: center; }
+    /* The button sits beside the text, so the height doesn't depend on how wide the phone's font is. */
+    #allocation .warn { padding: 5px 142px 5px 12px; font-size: 0.8rem; line-height: 1.2; }
+    #allocation .btn-normalize { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 126px; margin: 0; padding: 4px 8px; font-size: 0.8rem; line-height: 1.2; }
+    .picker { flex: 1 1 100%; }
+    #picker-button { width: 100%; }
+    #picker-panel { position: static; width: auto; margin-top: 6px; }
+    #picker-list { max-height: 45vh; }
+    #picker-list label { min-height: 40px; }
+
+    #etf-rows, #reb-rows, #allocation table, #rebalance table, #allocation tfoot, #rebalance tfoot { display: block; }
+    #allocation thead, #rebalance thead { display: none; }
+    #allocation tr, #rebalance tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line-strong); }
+    #allocation td, #rebalance td { padding: 0; border: none; text-align: left; }
+    #allocation td:first-child, #rebalance td:first-child { grid-column: 1 / -1; min-width: 0; }
+    #allocation td.etf-name, #rebalance td.etf-name { padding: 2px 0 2px 14px; }
+    #allocation .total-row, #rebalance .total-row { padding: 12px; border-radius: 10px; }
+    #etf-rows td:nth-child(2) { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+    #overview #etf-rows input[type="range"] { flex: 1; width: auto; min-width: 0; height: 36px; margin: 0; }
+    #etf-rows .stepper { order: 1; flex-direction: row; gap: 4px; margin: 0; }
+    #etf-rows .stepper button { width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 0.8rem; }
+    .hide-etf { margin: 0 0 0 6px; min-height: 36px; }
+    /* The column headings, now above each figure. */
+    #allocation td:nth-child(n+3)::before, #allocation tfoot td:nth-child(2)::before, #rebalance td:nth-child(n+2)::before { display: block; font-size: 0.74rem; font-weight: 400; white-space: normal; opacity: 0.75; }
+    #allocation tfoot td:nth-child(2)::before { content: "Allocation"; }
+    #allocation td:nth-child(3)::before { content: "TER"; }
+    #allocation td:nth-child(4)::before { content: "Div. paid out"; }
+    #allocation td:nth-child(5)::before { content: "Div. reinvested"; }
+    #allocation td:nth-child(6)::before { content: "Top 10"; }
+    #allocation td:nth-child(7)::before { content: "NA"; }
+    #allocation td:nth-child(8)::before { content: "EU+UK"; }
+    #allocation td:nth-child(9)::before { content: "APAC"; }
+    #allocation td:nth-child(10)::before { content: "Large / Mid / Small"; }
+    #etf-rows td:nth-child(10) { grid-column: span 2; }
+    #allocation tfoot td:nth-child(10) { grid-column: 1 / -1; }
+    #rebalance tr { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #rebalance td { grid-column: span 2; }
+    #rebalance td:nth-child(2) { grid-column: 1 / -1; }
+    #rebalance td:nth-child(5), #rebalance td:nth-child(6) { grid-column: span 3; }
+    #rebalance td:nth-child(7) { order: 1; }
+    #rebalance td:nth-child(5), #rebalance td:nth-child(6) { order: 2; }
+    #rebalance tfoot td:nth-child(n+4) { grid-column: span 2; order: 0; }
+    #rebalance td:empty { display: none; }
+    #reb-rows input { width: 100%; }
+    #rebalance td:nth-child(2)::before { content: "Value now (\20AC)"; }
+    #rebalance td:nth-child(3)::before { content: "Now %"; }
+    #rebalance td:nth-child(4)::before { content: "Target %"; }
+    #rebalance td:nth-child(5)::before { content: "Buy / sell (\20AC)"; }
+    #rebalance td:nth-child(6)::before { content: "After (\20AC)"; }
+    #rebalance td:nth-child(7)::before { content: "After %"; }
+
+    .side .kpi .val { font-size: 1.4rem; }
+    #breakdown, .two-col, .bar-grid { grid-template-columns: minmax(0, 1fr); }
+    .cmp-kpis { grid-template-columns: 1fr 1fr; }
+    #cmp-table th { white-space: normal; }
+    #cmp-table th, #cmp-table td { padding-left: 4px; padding-right: 4px; }
+
+    /* The window itself scrolls instead of the lists in it, with the buttons always in view. */
+    .manager { padding: 14px 12px 0; overscroll-behavior: contain; }
+    .manager ol { max-height: none !important; }
+    /* Errors stay at the top of the window, wherever it is scrolled to. */
+    .manager[open] { display: flex; flex-direction: column; }
+    .manager > * { flex-shrink: 0; }
+    .dlg-error { order: -1; position: sticky; top: 0; z-index: 1; margin: 0; }
+    .dlg-error:not(:empty) { margin-bottom: 10px; padding: 10px 12px; border-radius: 8px; background: #fdecea; }
+    /* After a tap the hover color stays, which would leave white text on a pale button. */
+    .manager .dlg-foot button.primary:hover { background: var(--brand); }
+    .preset-line { flex-wrap: wrap; justify-content: flex-end; }
+    .manager .handle { display: none; }
+    .manager .name { flex: 1 1 100%; border-color: var(--line-strong); }
+    .manager .sum { margin-right: auto; text-align: left; }
+    .manager .preset-line button { min-width: 44px; }
+    .edit-row label { padding: 8px 0; }
+    .dlg-foot { position: sticky; bottom: 0; flex-wrap: wrap; padding: 10px 0; background: #fff; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div>
+      <h1>Portfolio Sandbox</h1>
+      <p>Build, compare and rebalance ETF mixes. Data: Nov&ndash;Dec 2026.</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#rebalance">Rebalancing</a>
+    <a href="#compare">Compare</a>
+  </nav>
+
+  <div class="presets">
+    <button onclick="setPreset([50,12.5,12.5,12.5,12.5,0])">Original SPDR</button>
+    <button onclick="setPreset([50,12.5,12.5,0,0,25])">New w/ 25% AVWS</button>
+    <button onclick="setPreset([60,0,15,0,0,25])">Simple 3-Fund (AVWS)</button>
+    <button onclick="setPreset([55,10,10,7.5,7.5,10])">Blended SCV</button>
+  </div>
+  </div>
+
+  <div id="overview">
+  <section class="card" id="allocation">
+    <div class="card-head">
+      <h2>Allocation</h2>
+      <div class="hide-bar">
+        <button type="button" onclick="hideZero()">Hide 0% ETFs</button>
+        <button type="button" onclick="resetAlloc()">Set all to 0%</button>
+        <div class="picker" id="picker">
+          <button type="button" id="picker-button" aria-expanded="false" onclick="togglePicker(document.getElementById('picker-panel').hidden)">Show / hide ETFs</button>
+          <div id="picker-panel" hidden>
+            <input type="search" id="picker-search" placeholder="Search name or ISIN" aria-label="Search ETFs" autocomplete="off" oninput="drawPicker()">
+            <div id="picker-list"></div>
+            <div class="picker-foot">
+              <button type="button" onclick="setHidden([])">Show all</button>
+              <button type="button" onclick="setHidden(ETFS.map(e => e.isin))">Hide all</button>
+            </div>
+          </div>
+        </div>
+      </div>
+        <div class="sort" role="group" aria-label="Sort ETFs">
+          <em>&#8645; Sort by</em>
+          <button type="button" data-sort="name" onclick="setOrder(orderedEtfs().sort((a, b) => a.name.localeCompare(b.name)).map(e => e.isin))">Name</button>
+          <button type="button" data-sort="alloc" title="Largest allocation first" onclick="setOrder(orderedEtfs().sort((a, b) => effAlloc(b) - effAlloc(a)).map(e => e.isin))">Allocation</button>
+        </div>
+      <div id="status-msg" class="ok">Total allocation: 100.0%</div>
+      <div id="warn-msg" class="warn">
+        <span id="warn-text"></span>
+        <button class="btn-normalize" onclick="normalizeWeights()">Auto-Normalize to 100%</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ETF</th>
+            <th class="num">Allocation</th>
+            <th class="num">TER</th>
+            <th class="num" title="Dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs.">Div. paid out</th>
+            <th class="num" title="Dividends the ETF keeps and reinvests, so they are already part of its price. 0% for distributing ETFs.">Div. reinvested</th>
+            <th class="num">Top 10</th>
+            <th class="num">NA</th>
+            <th class="num">EU+UK</th>
+            <th class="num">APAC</th>
+            <th class="num">Large / Mid / Small</th>
+          </tr>
+        </thead>
+        <tbody id="etf-rows"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td>Weighted portfolio total</td>
+            <td class="num" id="tot-alloc"></td>
+            <td class="num" id="tot-ter"></td>
+            <td class="num" id="tot-paidout"></td>
+            <td class="num" id="tot-reinvested"></td>
+            <td class="num" id="tot-top10" title="Weighted average of each fund's own top 10, not the top 10 of the whole mix"></td>
+            <td class="num" id="tot-na"></td>
+            <td class="num" id="tot-eu"></td>
+            <td class="num" id="tot-apac"></td>
+            <td class="num" id="tot-caps"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <!-- On a computer these explanations appear when you point at a figure. -->
+    <details class="phone-only">
+      <summary>What do these figures mean?</summary>
+      <p><strong>Div. paid out:</strong> dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs.</p>
+      <p><strong>Div. reinvested:</strong> dividends the ETF keeps and reinvests, so they are already part of its price. 0% for distributing ETFs. &asymp; means an estimate from the 2025 annual report.</p>
+      <p><strong>Top 10 in the total:</strong> weighted average of each fund's own top 10, not the top 10 of the whole mix. The 10 largest companies in your whole mix weigh at most this much, and usually less.</p>
+    </details>
+  </section>
+
+  <div class="charts-grid" id="breakdown">
+    <section class="chart-card">
+      <div class="card-head"><h2>Regions</h2></div>
+      <div id="regionBars"></div>
+    </section>
+    <section class="chart-card">
+      <div class="card-head"><h2>Sectors</h2></div>
+      <div id="sectorBars"></div>
+    </section>
+    <div class="side">
+  <div class="summary-strip">
+    <div class="kpi"><div class="label">Blended TER</div><div class="val" id="kpi-ter"></div></div>
+    <div class="kpi" title="Weighted average of each fund's own top 10. The 10 largest companies in your whole mix weigh at most this much, and usually less."><div class="label">Avg. fund top 10</div><div class="val" id="kpi-top10"></div></div>
+    <div class="kpi"><div class="label">Dividends paid out</div><div class="val" id="kpi-paidout"></div></div>
+  </div>
+    <section class="chart-card" id="cap-card">
+      <div class="card-head"><h2>Market cap</h2></div>
+      <div id="capBars"></div>
+    </section>
+    </div>
+  </div>
+  </div>
+
+  <section class="chart-card" id="rebalance">
+    <div class="card-head">
+      <div>
+        <h2>Rebalancing calculator</h2>
+        <ul class="hint" style="padding-left:1.2em;line-height:1.6">
+          <li>Fill in what each ETF is worth now and how much you want to invest.</li>
+          <li>The target follows your current selection in overview.</li>
+          <li>Your amounts are not saved: they are cleared when you refresh or close this page.</li>
+          <li>You can paste a whole column of values into the first box.</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:12px;font-size:0.88rem">
+      <label>Amount to invest &euro; <input type="text" class="alloc-num money" id="reb-cash" inputmode="decimal" autocomplete="off"></label>
+      <label><input type="checkbox" id="reb-buyonly" checked> Buy only, never sell</label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ETF</th><th class="num">Value now (&euro;)</th><th class="num">Now %</th><th class="num">Target %</th><th class="num">Buy / sell (&euro;)</th><th class="num">After (&euro;)</th><th class="num">After %</th></tr></thead>
+        <tbody id="reb-rows"></tbody>
+        <tfoot><tr class="total-row" id="reb-total"></tr></tfoot>
+      </table>
+    </div>
+    <p id="reb-note" role="status" class="hint" style="margin-top:12px"></p>
+  </section>
+</div>
+
+<script>
+// ETF data, looked up from scratch on 30 Dec 2026.
+// Each value has a source key [..] (URLs are listed below the data) and an "as of" date:
+// the date of the portfolio data itself, not the date the page was opened.
+//
+// How the numbers are built:
+// - Regions (Morningstar): EU (+UK) = United Kingdom + Eurozone + Europe ex Euro + Europe Emerging (includes
+//   Switzerland, Norway, Turkey); NA = United States + Canada; SA = Latin America, so it INCLUDES MEXICO;
+//   APAC = Japan + Australasia + Asia Developed + Asia Emerging; AF + ME = Middle East / Africa.
+// - Caps (Morningstar): large = giant + large, mid = medium, small = small + micro.
+// - Sectors: the iShares, Avantis and Vanguard rows use Morningstar sectors. The two SPDR rows use State Street's GICS
+//   sectors mapped to the same labels, so they are not strictly comparable with the other rows.
+// - Why the SPDR rows differ: both funds changed a lot in the late-November index rebalance. Morningstar and
+//   justETF (both dated 30 Nov 2026) still show the old portfolio, so State Street's own data is used.
+//   Only the SPDR caps come from Morningstar, because no other source publishes them.
+// - Totals can be 0.01-0.02 off 100 because the sources round.
+// - Dividends: each ETF has "paidOut" (cash paid to you per year) and "reinvested" (kept in the fund), both as a
+//   % of price. For a distributing ETF, set paidOut to its published 12-month distribution yield and reinvested
+//   to 0. For an accumulating ETF, paidOut is 0 and reinvested is what the companies held pay, before
+//   withholding tax. The Vanguard fund is distributing; the other funds are accumulating ([M1], [M2], [M3] and
+//   [M5] show a 12-month yield of 0.00%; [M4] and [M6] leave it blank). Accumulating index funds show the yield
+//   of the index they track.
+//   Avantis has no index, so its figure is an ESTIMATE for 2025 from [R6]: dividends received 10,990,095 /
+//   average assets (fees paid 1,746,350 / 0.39%) = 2.45%.
+
+const ETFS = [
+  {
+    name: "iShares Core MSCI World",
+    isin: "IE00B4L5Y983",
+    ter: 0.20,      // [F1] factsheet, 30 Nov 2026; same on [M1] and [J1]
+    paidOut: 0, reinvested: 1.58, // [X1] MSCI World index, 30 Nov 2026
+    top10: 26.20,   // [M1] as of 23 Dec 2026 ([F1] and [J1]: 26.42 on 30 Nov 2026)
+    regions: { "EU (+UK)": 15.17, "NA": 76.42, "SA": 0.12, "APAC": 8.04, "AF + ME": 0.25 }, // [M1] as of 23 Dec 2026
+    caps: { large: 81.83, mid: 17.89, small: 0.29 }, // [M1] as of 23 Dec 2026
+    sectors: { "Technology": 29.15, "Financial Services": 15.78, "Industrials": 10.74, "Consumer Cyclical": 9.18, "Healthcare": 10.35, "Communication Services": 8.14, "Consumer Defensive": 5.35, "Energy": 4.16, "Basic Materials": 2.96, "Utilities": 2.56, "Real Estate": 1.63 }, // [M1] as of 23 Dec 2026
+    alloc: 50.0
+  },
+  {
+    name: "iShares Core MSCI Europe",
+    isin: "IE00B4K48X80",
+    ter: 0.12,      // [F2] factsheet, 30 Nov 2026; same on [M2] and [J2]
+    paidOut: 0, reinvested: 2.91, // [X2] MSCI Europe index, 30 Nov 2026
+    top10: 21.07,   // [M2] as of 24 Dec 2026 ([F2] and [J2]: 21.20 on 30 Nov 2026)
+    regions: { "EU (+UK)": 97.12, "NA": 2.40, "SA": 0.04, "APAC": 0.44, "AF + ME": 0.00 }, // [M2] as of 24 Dec 2026 (Morningstar assigns a few index members to a country outside Europe)
+    caps: { large: 89.46, mid: 10.43, small: 0.11 }, // [M2] as of 24 Dec 2026
+    sectors: { "Technology": 8.29, "Financial Services": 23.59, "Industrials": 18.88, "Consumer Cyclical": 5.81, "Healthcare": 14.62, "Communication Services": 3.41, "Consumer Defensive": 9.17, "Energy": 5.41, "Basic Materials": 5.26, "Utilities": 4.94, "Real Estate": 0.62 }, // [M2] as of 24 Dec 2026
+    alloc: 12.5
+  },
+  {
+    name: "iShares Core MSCI EM IMI",
+    isin: "IE00BKM4GZ66",
+    ter: 0.18,      // [F3] factsheet, 30 Nov 2026; same on [M3] and [J3]
+    paidOut: 0, reinvested: 2.35, // [X3] MSCI EM IMI index, 30 Nov 2026
+    top10: 30.94,   // [M3] as of 24 Dec 2026 ([F3] and [J3]: 31.61 on 30 Nov 2026)
+    regions: { "EU (+UK)": 2.90, "NA": 0.96, "SA": 6.55, "APAC": 81.14, "AF + ME": 8.45 }, // [M3] as of 24 Dec 2026
+    caps: { large: 81.89, mid: 15.15, small: 2.96 }, // [M3] as of 24 Dec 2026
+    sectors: { "Technology": 36.08, "Financial Services": 20.78, "Industrials": 7.71, "Consumer Cyclical": 8.81, "Healthcare": 4.28, "Communication Services": 5.93, "Consumer Defensive": 3.16, "Energy": 3.63, "Basic Materials": 5.80, "Utilities": 2.08, "Real Estate": 1.73 }, // [M3] as of 24 Dec 2026
+    alloc: 12.5
+  },
+  {
+    name: "State Street SPDR MSCI USA SCV",
+    isin: "IE00BSPLC413",
+    ter: 0.30,      // [F4] factsheet, 30 Nov 2026; same on [M4] and [J4]
+    paidOut: 0, reinvested: 1.90, // [F4] index dividend yield, 30 Nov 2026 ([P4]: 2.00 on 29 Dec 2026)
+    top10: 6.61,    // [P4] sum of the ten listed weights, as of 29 Dec 2026 ([F4]: 6.02 on 30 Nov 2026; [M4] 5.54 and [J4] 5.55 are pre-rebalance)
+    regions: { "EU (+UK)": 0.00, "NA": 99.41, "SA": 0.58, "APAC": 0.00, "AF + ME": 0.00 }, // [F4] as of 30 Nov 2026 (United States 99.41, Brazil 0.58)
+    caps: { large: 0.93, mid: 9.02, small: 90.06 }, // [M4] as of 30 Nov 2026, PRE-REBALANCE portfolio
+    sectors: { "Technology": 7.86, "Financial Services": 20.87, "Industrials": 16.35, "Consumer Cyclical": 14.20, "Healthcare": 7.63, "Communication Services": 4.38, "Consumer Defensive": 6.65, "Energy": 7.45, "Basic Materials": 5.79, "Utilities": 2.39, "Real Estate": 6.40 }, // [P4] as of 29 Dec 2026, GICS (0.04 unassigned)
+    alloc: 0.0
+  },
+  {
+    name: "State Street SPDR MSCI Europe SCV",
+    isin: "IE00BSPLC298",
+    ter: 0.30,      // [F5] factsheet, 30 Nov 2026; same on [M5] and [J5]
+    paidOut: 0, reinvested: 3.32, // [F5] index dividend yield, 30 Nov 2026 ([P5]: 3.60 on 29 Dec 2026)
+    top10: 7.69,    // [P5] sum of the ten listed weights, as of 29 Dec 2026 ([F5]: 7.65 on 30 Nov 2026; [M5] 9.11 and [J5] 9.22 are pre-rebalance)
+    regions: { "EU (+UK)": 100.00, "NA": 0.00, "SA": 0.00, "APAC": 0.00, "AF + ME": 0.00 }, // [F5] as of 30 Nov 2026 (15 European countries, listed sum 99.99)
+    caps: { large: 0.00, mid: 56.95, small: 43.05 }, // [M5] as of 30 Nov 2026, PRE-REBALANCE portfolio
+    sectors: { "Technology": 4.14, "Financial Services": 14.43, "Industrials": 26.08, "Consumer Cyclical": 14.03, "Healthcare": 4.50, "Communication Services": 6.00, "Consumer Defensive": 3.34, "Energy": 5.61, "Basic Materials": 10.13, "Utilities": 2.87, "Real Estate": 8.85 }, // [P5] as of 29 Dec 2026, GICS (0.02 unassigned)
+    alloc: 0.0
+  },
+  {
+    name: "Avantis Global SCV (AVWS)",
+    isin: "IE0003R87OG3",
+    ter: 0.39,      // [F6] factsheet, 30 Nov 2026; same on [M6] and [J6]
+    paidOut: 0, reinvested: 2.45, estimate: true, // [R6] ESTIMATE for calendar 2025, see the notes above
+    top10: 6.13,    // [M6] as of 24 Dec 2026 ([F6]: 6.19 on 30 Nov 2026)
+    regions: { "EU (+UK)": 13.11, "NA": 70.02, "SA": 0.67, "APAC": 14.48, "AF + ME": 1.74 }, // [M6] as of 24 Dec 2026
+    caps: { large: 0.00, mid: 15.91, small: 84.08 }, // [M6] as of 24 Dec 2026
+    sectors: { "Technology": 5.91, "Financial Services": 22.23, "Industrials": 14.41, "Consumer Cyclical": 21.32, "Healthcare": 3.87, "Communication Services": 2.20, "Consumer Defensive": 5.63, "Energy": 14.06, "Basic Materials": 9.01, "Utilities": 0.37, "Real Estate": 0.98 }, // [M6] as of 24 Dec 2026
+    alloc: 25.0
+  },
+  {
+    name: "Vanguard FTSE All-World (VWRL)",
+    isin: "IE00B3RBWM25",
+    ter: 0.14,      // [F7] factsheet, 30 Nov 2026; same on [M7] and [J7]
+    paidOut: 1.39, reinvested: 0, // [M7] 12-month yield, 29 Dec 2026, not yet counting the payment of 29 Dec 2026 (1.42 with it; [J7]: 1.00, appears to miss a payment)
+    top10: 23.58,   // [M7] as of 30 Nov 2026 ([J7]: 23.36; [F7]: 24.7, counts both Alphabet share classes as one)
+    regions: { "EU (+UK)": 13.88, "NA": 65.85, "SA": 0.89, "APAC": 18.13, "AF + ME": 1.27 }, // [M7] as of 30 Nov 2026
+    caps: { large: 81.51, mid: 18.04, small: 0.46 }, // [M7] as of 30 Nov 2026
+    sectors: { "Technology": 29.45, "Financial Services": 17.03, "Industrials": 10.19, "Consumer Cyclical": 9.28, "Healthcare": 9.44, "Communication Services": 7.55, "Consumer Defensive": 5.17, "Energy": 4.13, "Basic Materials": 3.42, "Utilities": 2.51, "Real Estate": 1.83 }, // [M7] as of 30 Nov 2026
+    alloc: 0.0
+  }
+];
+
+// Sources, all opened on 30 Dec 2026. "Data" = date of the source's latest portfolio update.
+//
+// Issuer factsheets (PDF)
+// [F1] iShares, data 30 Nov 2026: https://www.ishares.com/gls-download/literature/fact-sheet/swda-ishares-core-msci-world-ucits-etf-fund-fact-sheet-en-gb.pdf
+// [F2] iShares, data 30 Nov 2026: https://www.ishares.com/gls-download/literature/fact-sheet/smea-ishares-core-msci-europe-ucits-etf-eur-acc-fund-fact-sheet-en-gb.pdf
+// [F3] BlackRock, data 30 Nov 2026: https://www.blackrock.com/nl/particuliere-beleggers/literature/fact-sheet/eimi-ishares-core-msci-em-imi-ucits-etf-fund-fact-sheet-en-nl.pdf
+// [F4] State Street, data 30 Nov 2026: https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-zprv-gy.pdf
+// [F5] State Street, data 30 Nov 2026: https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-zprx-gy.pdf
+// [F6] Avantis, data 30 Nov 2026: https://res.avantisinvestors.com/docs/avantis-global-small-cap-value-ucits-etf-fact-sheet.pdf
+// [F7] Vanguard, data 30 Nov 2026: https://fund-docs.vanguard.com/FTSE_All-World_UCITS_ETF_USD_Distributing_9505_NETH_INT_EN.pdf
+//
+// MSCI index factsheets (PDF, dividend yield only)
+// [X1] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-world-index.pdf
+// [X2] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-europe-index.pdf
+// [X3] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-emerging-markets-imi-eur-net.pdf
+//
+// Annual report (dividend yield only)
+// [R6] American Century ICAV, year to 31 Dec 2025, page 22: https://res.avantisinvestors.com/avantis/ucits-etfs/American-Century-ICAV-Annual-Report.pdf
+//
+// Issuer fund pages (daily data)
+// [P4] State Street, data 29 Dec 2026: https://www.ssga.com/uk/en_gb/intermediary/etfs/spdr-msci-usa-small-cap-value-weighted-ucits-etf-zprv-gy
+// [P5] State Street, data 29 Dec 2026: https://www.ssga.com/uk/en_gb/intermediary/etfs/spdr-msci-europe-small-cap-value-weighted-ucits-etf-zprx-gy
+//
+// Morningstar fund reports (PDF, report date 30 Dec 2026)
+// [M1] data 23 Dec 2026: https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P0000LZYG
+// [M2] data 24 Dec 2026: https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P0000MLIF
+// [M3] data 24 Dec 2026: https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P0001377K
+// [M4] data 30 Nov 2026 (pre-rebalance): https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P00015EIB
+// [M5] data 30 Nov 2026 (pre-rebalance): https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P00015EI0
+// [M6] data 24 Dec 2026: https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P0001TVQU
+// [M7] data 30 Nov 2026 (12-month yield: 29 Dec 2026): https://lt.morningstar.com/1c6qh1t6k9/snapshotpdf/default.aspx?LanguageId=en-GB&Id=0P0000WA5N
+//
+// justETF profiles (used as a cross-check only)
+// [J1] data 30 Nov 2026: https://www.justetf.com/en/etf-profile.html?isin=IE00B4L5Y983
+// [J2] data 30 Nov 2026: https://www.justetf.com/en/etf-profile.html?isin=IE00B4K48X80
+// [J3] data 30 Nov 2026: https://www.justetf.com/en/etf-profile.html?isin=IE00BKM4GZ66
+// [J4] data 30 Nov 2026 (pre-rebalance): https://www.justetf.com/en/etf-profile.html?isin=IE00BSPLC413
+// [J5] data 30 Nov 2026 (pre-rebalance): https://www.justetf.com/en/etf-profile.html?isin=IE00BSPLC298
+// [J6] TER only, no holdings shown: https://www.justetf.com/en/etf-profile.html?isin=IE0003R87OG3
+// [J7] data 30 Nov 2026 (no date shown for the yield): https://www.justetf.com/en/etf-profile.html?isin=IE00B3RBWM25
+
+const REGION_COLORS = {
+  "EU (+UK)": "#257de0",
+  "NA": "#f47230",
+  "SA": "#f2a600",
+  "APAC": "#00b894",
+  "AF + ME": "#ee7fac"
+};
+
+// Every sector bar has its name next to it, so color is never the only way to tell them apart.
+const SECTOR_COLORS = {
+  "Technology": "#6a4ce2",
+  "Financial Services": "#257de0",
+  "Industrials": "#4a6a8a",
+  "Consumer Cyclical": "#f47230",
+  "Healthcare": "#ec4647",
+  "Communication Services": "#ee7fac",
+  "Consumer Defensive": "#00b894",
+  "Energy": "#a0522d",
+  "Basic Materials": "#f2a600",
+  "Utilities": "#8a8f98",
+  "Real Estate": "#008a17"
+};
+
+// Phones get their own layout (see the CSS), without scaling the page to the window.
+const PHONE = matchMedia("(pointer: coarse) and (max-width: 960px)");
+
+const HIDDEN = new Set();  // ISINs
+const effAlloc = e => HIDDEN.has(e.isin) ? 0 : e.alloc;
+
+// The mix on screen is remembered. The "alloc" values in ETFS are only used on the first visit.
+const MIX_KEY = "etfAllocatorMix";
+try {
+  const saved = JSON.parse(localStorage.getItem(MIX_KEY));
+  if (saved && saved.weights && Array.isArray(saved.hidden)) {
+    ETFS.forEach(e => {
+      const v = saved.weights[e.isin];
+      e.alloc = Number.isFinite(v) && v >= 0 ? v : 0;  // an ETF added later starts at 0%
+      if (saved.hidden.includes(e.isin)) HIDDEN.add(e.isin);
+    });
+  }
+} catch (e) {}
+
+function saveCurrentMix() {
+  const weights = Object.fromEntries(ETFS.map(e => [e.isin, e.alloc]));
+  try { localStorage.setItem(MIX_KEY, JSON.stringify({ weights, hidden: [...HIDDEN] })); } catch (e) {}
+}
+
+// Changes which ETFs are hidden, then updates the page.
+function setHidden(isins) {
+  HIDDEN.clear();
+  isins.forEach(x => HIDDEN.add(x));
+  showHidden();
+  recalc();
+  window.dispatchEvent(new Event("resize"));  // the table height changed
+}
+
+// The toolbar stays the same size however many ETFs there are: a button that opens a searchable checklist.
+function showHidden() {
+  ETFS.forEach((e, i) => document.getElementById(`num-${i}`).closest("tr").hidden = HIDDEN.has(e.isin));
+  document.getElementById("picker-button").textContent = `ETFs: ${ETFS.length - HIDDEN.size} of ${ETFS.length} shown \u25BE`;
+  if (!document.getElementById("picker-panel").hidden) drawPicker();
+}
+
+function drawPicker() {
+  const list = document.getElementById("picker-list");
+  const query = document.getElementById("picker-search").value.trim().toLowerCase();
+  const scroll = list.scrollTop;
+  list.textContent = "";
+  const found = orderedEtfs().filter(e => (e.name + " " + e.isin).toLowerCase().includes(query));
+  found.forEach(e => {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = !HIDDEN.has(e.isin);
+    box.dataset.isin = e.isin;
+    box.onchange = () => {
+      setHidden(box.checked ? [...HIDDEN].filter(x => x !== e.isin) : [...HIDDEN, e.isin]);
+      list.querySelector(`[data-isin="${e.isin}"]`).focus();  // the list was redrawn
+    };
+    const name = document.createElement("span");
+    name.textContent = e.name;
+    const share = document.createElement("small");
+    share.textContent = e.alloc + "%";
+    const label = document.createElement("label");
+    label.append(box, name, share);
+    list.appendChild(label);
+  });
+  if (!found.length) list.textContent = "No ETF matches.";
+  list.scrollTop = scroll;
+}
+
+function togglePicker(open) {
+  const panel = document.getElementById("picker-panel");
+  panel.hidden = !open;
+  document.getElementById("picker-button").setAttribute("aria-expanded", open);
+  if (!open) return;
+  const search = document.getElementById("picker-search");
+  search.value = "";
+  drawPicker();
+  if (!PHONE.matches) search.focus();  // on a phone the keyboard would cover the list
+}
+
+// A click elsewhere or Escape closes the list.
+document.addEventListener("click", ev => {
+  if (!ev.composedPath().some(n => n.id === "picker")) togglePicker(false);
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Escape" || document.getElementById("picker-panel").hidden) return;
+  togglePicker(false);
+  document.getElementById("picker-button").focus();
+});
+
+function hideZero() {
+  setHidden([...HIDDEN, ...ETFS.filter(e => e.alloc === 0).map(e => e.isin)]);
+}
+
+// Includes hidden ETFs, which stay hidden.
+function resetAlloc() {
+  setPreset(ETFS.map(() => 0), [...HIDDEN]);
+}
+
+const ORDER_KEY = "etfAllocatorOrder";
+const ORDER = ETFS.map(e => e.isin);  // ISINs in the order they are shown
+try {
+  const saved = JSON.parse(localStorage.getItem(ORDER_KEY));
+  if (Array.isArray(saved)) ORDER.sort((a, b) => (saved.indexOf(a) + 1 || 99) - (saved.indexOf(b) + 1 || 99));
+} catch (e) {}
+const orderedEtfs = (order = ORDER) => order.map(isin => ETFS.find(e => e.isin === isin));
+
+// Puts the rows of both tables in order. data-etf keeps each ETF's color with it.
+function applyOrder() {
+  ["num-", "reb-now-"].forEach(prefix => orderedEtfs().forEach(e => {
+    const i = ETFS.indexOf(e), cell = document.getElementById(prefix + i);
+    if (!cell) return;
+    const row = cell.closest("tr");
+    row.dataset.etf = i;
+    row.parentNode.appendChild(row);
+  }));
+}
+
+// Colors in the sort button that matches the rows on screen, like the preset buttons do.
+function markSort() {
+  const shown = orderedEtfs().filter(e => !HIDDEN.has(e.isin));
+  const inOrder = compare => shown.length > 1 && shown.every((e, i) => !i || compare(shown[i - 1], e) <= 0);
+  const used = { name: inOrder((a, b) => a.name.localeCompare(b.name)), alloc: inOrder((a, b) => b.alloc - a.alloc) };
+  document.querySelectorAll("[data-sort]").forEach(b => b.setAttribute("aria-pressed", used[b.dataset.sort]));
+}
+
+function setOrder(order) {
+  ORDER.splice(0, ORDER.length, ...order);
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(ORDER)); } catch (e) {}
+  applyOrder();
+  markSort();
+  document.dispatchEvent(new Event("input"));  // redraws the comparison
+}
+
+// Moves one ETF to the place of another.
+function moveIn(order, isin, target) {
+  const next = order.slice(), to = next.indexOf(target);
+  next.splice(next.indexOf(isin), 1);
+  next.splice(to, 0, isin);
+  return next;
+}
+
+// Moves a row past the next visible one. Returns false if there is none.
+function moveRow(row, up) {
+  let next = row;
+  do next = up ? next.previousElementSibling : next.nextElementSibling;
+  while (next && next.hidden);
+  if (!next) return false;
+  setOrder(moveIn(ORDER, ETFS[row.dataset.etf].isin, ETFS[next.dataset.etf].isin));
+  return true;
+}
+
+// The up and down buttons on touch screens. The page scrolls along, so the button stays under the finger.
+function tapMove(button, up) {
+  const top = button.getBoundingClientRect().top;
+  if (!moveRow(button.closest("tr"), up)) return;
+  button.focus({ preventScroll: true });
+  scrollBy({ top: button.getBoundingClientRect().top - top, behavior: "instant" });
+}
+
+// Scrolling with a finger that starts on a slider also moves the slider. The browser reports the start of
+// a scroll as "pointercancel": the slider then goes back to where it was.
+function keepSlidersOnScroll() {
+  const body = document.getElementById("etf-rows");
+  let idx = null, before = 0;
+  body.addEventListener("pointerdown", ev => {
+    idx = ev.target.matches('input[type="range"]') ? +ev.target.id.slice(4) : null;
+    if (idx !== null) before = ETFS[idx].alloc;
+  });
+  body.addEventListener("pointercancel", () => {
+    if (idx !== null && ETFS[idx].alloc !== before) updateAlloc(idx, before);
+    idx = null;
+  });
+}
+
+// Overview: drag a row by its handle, or focus the handle and press the arrow keys.
+function enableRowOrder() {
+  const body = document.getElementById("etf-rows");
+  const isinOf = row => ETFS[row.dataset.etf].isin;
+  let dragged = null;
+  body.addEventListener("dragstart", ev => {
+    const handle = ev.target.closest && ev.target.closest(".drag");
+    if (!handle) return;
+    const row = handle.closest("tr");
+    dragged = isinOf(row);
+    ev.dataTransfer.setData("text/plain", dragged);
+    ev.dataTransfer.setDragImage(row, 20, 20);
+  });
+  body.addEventListener("dragover", ev => { if (dragged) ev.preventDefault(); });
+  body.addEventListener("drop", ev => {
+    const row = ev.target.closest("tr");
+    if (!dragged || !row) return;
+    ev.preventDefault();
+    if (isinOf(row) !== dragged) setOrder(moveIn(ORDER, dragged, isinOf(row)));
+    dragged = null;
+  });
+  body.addEventListener("dragend", () => dragged = null);
+  body.addEventListener("keydown", ev => {
+    if (!ev.target.matches(".drag") || (ev.key !== "ArrowUp" && ev.key !== "ArrowDown")) return;
+    ev.preventDefault();
+    const handle = ev.target;
+    if (moveRow(handle.closest("tr"), ev.key === "ArrowUp")) handle.focus();
+  });
+}
+
+function buildTable() {
+  const tbody = document.getElementById("etf-rows");
+  tbody.innerHTML = "";
+  ETFS.forEach((e, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="etf-name"><button type="button" class="drag" draggable="true" title="Drag to reorder, or use the arrow keys" aria-label="Move ${e.name}">&#9776;</button><button type="button" class="hide-etf" onclick="setHidden([...HIDDEN, '${e.isin}'])" aria-label="Hide ${e.name}">Hide</button><span class="move"><button type="button" onclick="tapMove(this, true)" aria-label="Move ${e.name} up">&#9650;</button><button type="button" onclick="tapMove(this, false)" aria-label="Move ${e.name} down">&#9660;</button></span>${e.name}<span class="isin">${e.isin}</span></td>
+      <td class="num">
+        <input type="range" min="0" max="100" step="0.5" value="${e.alloc}" oninput="updateAlloc(${i}, this.value)" id="rng-${i}" />
+        <input type="text" class="alloc-num" inputmode="decimal" autocomplete="off" value="${e.alloc}" oninput="typeAlloc(${i}, this)" onblur="updateAlloc(${i}, this.value)" onkeydown="if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); stepAlloc(${i}, event.key === 'ArrowUp' ? 0.5 : -0.5); this.dispatchEvent(new Event('input', { bubbles: true })); }" id="num-${i}" />
+        <span class="stepper">
+          <button type="button" tabindex="-1" aria-label="Increase" onclick="stepAlloc(${i}, 0.5)">&#9650;</button>
+          <button type="button" tabindex="-1" aria-label="Decrease" onclick="stepAlloc(${i}, -0.5)">&#9660;</button>
+        </span> %
+      </td>
+      <td class="num">${e.ter.toFixed(2)}%</td>
+      <td class="num">${e.paidOut.toFixed(2)}%</td>
+      <td class="num"${e.estimate ? ' title="Estimate from the 2025 annual report"' : ""}>${e.estimate ? "&asymp; " : ""}${e.reinvested.toFixed(2)}%</td>
+      <td class="num">${e.top10.toFixed(2)}%</td>
+      <td class="num">${e.regions.NA.toFixed(1)}%</td>
+      <td class="num">${e.regions["EU (+UK)"].toFixed(1)}%</td>
+      <td class="num">${e.regions.APAC.toFixed(1)}%</td>
+      <td class="num">${e.caps.large.toFixed(0)} / ${e.caps.mid.toFixed(0)} / ${e.caps.small.toFixed(0)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateAlloc(idx, val) {
+  const v = Math.max(0, parseFloat(val) || 0);
+  ETFS[idx].alloc = v;
+  document.getElementById(`rng-${idx}`).value = v;
+  document.getElementById(`num-${idx}`).value = v;
+  recalc();
+}
+
+// Typing: accept "," or "." and always show ".", without reformatting half-typed values like "12."
+function typeAlloc(idx, input) {
+  const clean = s => {
+    const [whole, ...rest] = s.replace(/,/g, ".").replace(/[^0-9.]/g, "").split(".");
+    return rest.length ? whole + "." + rest.join("") : whole;
+  };
+  const caret = clean(input.value.slice(0, input.selectionStart)).length;
+  const text = clean(input.value);
+  if (text !== input.value) {
+    input.value = text;
+    input.setSelectionRange(caret, caret);
+  }
+  ETFS[idx].alloc = parseFloat(text) || 0;
+  document.getElementById(`rng-${idx}`).value = ETFS[idx].alloc;
+  recalc();
+}
+
+function stepAlloc(idx, delta) {
+  const v = +(ETFS[idx].alloc + delta).toFixed(2);
+  updateAlloc(idx, Math.min(100, Math.max(0, v)));
+}
+
+function setPreset(arr, hidden = [], order) {
+  arr.forEach((v, i) => {
+    ETFS[i].alloc = v;
+    document.getElementById(`rng-${i}`).value = v;
+    document.getElementById(`num-${i}`).value = v;
+  });
+  setHidden(hidden);
+  // Presets saved before the order was remembered leave it as it is.
+  if (order) setOrder([...new Set([...order, ...ORDER])]);
+}
+
+function normalizeWeights() {
+  const sum = ETFS.reduce((a, b) => a + effAlloc(b), 0);
+  if (sum <= 0) return;
+  ETFS.forEach((e, i) => {
+    if (HIDDEN.has(e.isin)) return;
+    e.alloc = +(e.alloc / sum * 100).toFixed(2);
+    document.getElementById(`rng-${i}`).value = e.alloc;
+    document.getElementById(`num-${i}`).value = e.alloc;
+  });
+  recalc();
+}
+
+function drawRank(id, dataObj, colors, keepOrder) {
+  const entries = Object.entries(dataObj).filter(([, v]) => v > 0.05);
+  if (!keepOrder) entries.sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((a, [, v]) => a + v, 0) || 1;
+  const max = Math.max(1, ...entries.map(([, v]) => v));
+  document.getElementById(id).innerHTML = entries.map(([k, v]) => `
+    <div class="rank-row"><span>${k}</span>
+      <div class="rank-track"><div class="bar-fill" style="width:${v / max * 100}%;background:${colors[k]}"></div></div>
+      <strong>${(v / total * 100).toFixed(1)}%</strong></div>`).join("");
+}
+
+function recalc() {
+  saveCurrentMix();
+  const totalAlloc = ETFS.reduce((s, e) => s + effAlloc(e), 0);
+  const denom = totalAlloc > 0 ? totalAlloc : 1;
+
+  let ter = 0, paidOut = 0, reinvested = 0, top10 = 0, large = 0, mid = 0, small = 0;
+  const reg = { "EU (+UK)": 0, "NA": 0, "SA": 0, "APAC": 0, "AF + ME": 0 };
+  const sec = {};
+
+  ETFS.forEach(e => {
+    const w = effAlloc(e) / denom;
+    ter += e.ter * w;
+    paidOut += e.paidOut * w;
+    reinvested += e.reinvested * w;
+    top10 += e.top10 * w;
+    large += e.caps.large * w;
+    mid += e.caps.mid * w;
+    small += e.caps.small * w;
+    Object.keys(reg).forEach(k => reg[k] += (e.regions[k] || 0) * w);
+    Object.keys(e.sectors).forEach(k => sec[k] = (sec[k] || 0) + e.sectors[k] * w);
+  });
+
+  document.getElementById("tot-ter").textContent = ter.toFixed(2) + "%";
+  document.getElementById("tot-paidout").textContent = paidOut.toFixed(2) + "%";
+  document.getElementById("tot-reinvested").textContent = reinvested.toFixed(2) + "%";
+  document.getElementById("kpi-paidout").textContent = paidOut.toFixed(2) + "%";
+  document.getElementById("tot-top10").textContent = top10.toFixed(2) + "%";
+  document.getElementById("tot-na").textContent = reg.NA.toFixed(2) + "%";
+  document.getElementById("tot-eu").textContent = reg["EU (+UK)"].toFixed(2) + "%";
+  document.getElementById("tot-apac").textContent = reg.APAC.toFixed(2) + "%";
+  document.getElementById("tot-caps").textContent = `${large.toFixed(1)} / ${mid.toFixed(1)} / ${small.toFixed(1)}%`;
+  document.getElementById("tot-alloc").textContent = totalAlloc.toFixed(1) + "%";
+
+  document.getElementById("kpi-ter").textContent = ter.toFixed(2) + "%";
+  document.getElementById("kpi-top10").textContent = top10.toFixed(2) + "%";
+
+  const ok = document.getElementById("status-msg");
+  const warn = document.getElementById("warn-msg");
+  if (Math.abs(totalAlloc - 100) < 0.05) {
+    ok.style.display = "inline-block";
+    warn.style.display = "none";
+  } else {
+    ok.style.display = "none";
+    warn.style.display = "inline-block";
+    document.getElementById("warn-text").textContent = `Total is ${totalAlloc.toFixed(1)}% (charts show normalized relative weights).`;
+  }
+
+  drawRank("regionBars", reg, REGION_COLORS);
+  drawRank("sectorBars", sec, SECTOR_COLORS);
+  drawRank("capBars", { "Large": large, "Mid": mid, "Small": small },
+    { "Large": "#3b49c4", "Mid": "#0f9f8f", "Small": "#008a17" }, true);
+  if (window.updateRebalance) updateRebalance();
+  if (window.markPreset) markPreset();
+  markSort();
+}
+
+buildTable();
+recalc();
+</script>
+<script>
+(() => {
+  const KEY = "etfAllocatorPresets";
+  const box = document.querySelector(".presets");
+  let presets = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(saved)) presets = saved;
+  } catch (e) {}
+  window.presetList = () => presets;  // for the comparison, if the browser blocks storage
+
+  function store() {
+    try { localStorage.setItem(KEY, JSON.stringify(presets)); }
+    catch (e) { alert("Your browser blocked storage, so presets will be lost when you close the page."); }
+  }
+
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+  const button = (text, onclick, props = {}) => el("button", { type: "button", textContent: text, onclick, ...props });
+
+  // A preset stores hidden ETFs as 0%, so its figures are what was on screen when it was made.
+  const currentMix = () => ({
+    weights: Object.fromEntries(ETFS.map(e => [e.isin, effAlloc(e)])),
+    hidden: [...HIDDEN],
+    order: ORDER.slice()
+  });
+
+  const isCurrent = p => ETFS.every(e =>
+    Math.abs((p.weights[e.isin] || 0) - effAlloc(e)) < 0.001 && HIDDEN.has(e.isin) === (p.hidden || []).includes(e.isin));
+
+  // Highlights the preset that matches what is on screen.
+  window.markPreset = () => box.querySelectorAll(".preset").forEach((b, i) =>
+    b.setAttribute("aria-pressed", isCurrent(presets[i])));
+
+  function render() {
+    box.textContent = "";  // removes the built-in presets
+    presets.forEach(p => box.append(button(p.name, () =>
+      setPreset(ETFS.map(e => p.weights[e.isin] || 0), p.hidden, p.order), { className: "preset" })));
+    box.append(
+      button("+ Save mix", saveMix, { className: "tool save", title: "Save what is on screen as a preset" }),
+      button("Manage", manage, { className: "tool manage", title: "Edit, reorder, delete, import or export presets" }));
+    markPreset();
+    window.dispatchEvent(new Event("resize"));  // the toolbar may have changed height
+  }
+
+  function saveMix() {
+    const name = (prompt("Name this preset:") || "").trim();
+    if (!name) return;
+    const preset = { name, ...currentMix() };
+    const at = presets.findIndex(p => p.name === name);
+    if (at < 0) presets.push(preset);
+    else if (confirm(`Replace the preset "${name}" with the mix on screen?`)) presets[at] = preset;
+    else return;
+    store();
+    render();
+  }
+
+  // Everything in this window works on a copy. Nothing changes until "Save changes".
+  function manage() {
+    const copy = p => ({
+      name: p.name, was: p.name, hidden: [...(p.hidden || [])], order: p.order && [...p.order],
+      weights: Object.fromEntries(ETFS.map(e => [e.isin, p.weights[e.isin] || 0]))
+    });
+    let draft = presets.map(copy);
+    let open = null;     // the preset being edited
+    let dragged = null;
+    let draftOrder = ORDER.slice();
+    let draggedEtf = null;
+    const etfList = el("ol");
+
+    function drawEtfs() {
+      etfList.textContent = "";
+      orderedEtfs(draftOrder).forEach((e, i) => {
+        const to = j => { draftOrder = moveIn(draftOrder, e.isin, draftOrder[j]); drawEtfs(); draw(); };
+        const arrow = (text, word, j) => {
+          const b = button(text, () => to(j), { disabled: j < 0 || j >= draftOrder.length });
+          b.setAttribute("aria-label", `Move ${e.name} ${word}`);
+          return b;
+        };
+        const handle = el("span", { className: "handle", textContent: "\u2630", draggable: true, title: "Drag to reorder" });
+        handle.ondragstart = ev => { draggedEtf = e.isin; ev.dataTransfer.setData("text/plain", e.name); };
+        handle.ondragend = () => draggedEtf = null;
+        const li = el("li", {}, el("div", { className: "preset-line" }, handle,
+          el("span", { className: "etf", textContent: e.name }), arrow("\u25B2", "up", i - 1), arrow("\u25BC", "down", i + 1)));
+        li.ondragover = ev => { if (draggedEtf) ev.preventDefault(); };
+        li.ondrop = ev => {
+          ev.preventDefault();
+          if (draggedEtf && draggedEtf !== e.isin) { draftOrder = moveIn(draftOrder, draggedEtf, e.isin); drawEtfs(); draw(); }
+          draggedEtf = null;
+        };
+        etfList.append(li);
+      });
+    }
+
+    const list = el("ol");
+    const error = el("p", { className: "dlg-error" });
+    error.setAttribute("role", "alert");
+    const file = el("input", { type: "file", id: "preset-file", accept: ".json,application/json", hidden: true });
+    // Some phones don't recognise .json files and would grey them out. The import checks the content anyway.
+    if (matchMedia("(pointer: coarse)").matches) file.accept = "";
+    const dlg = el("dialog", { className: "manager" });
+
+    const total = p => ETFS.reduce((s, e) => s + (p.hidden.includes(e.isin) ? 0 : p.weights[e.isin]), 0);
+    const tidy = n => +n.toFixed(2);
+
+    function move(from, to) {
+      if (from === null || to < 0 || to >= draft.length || from === to) return;
+      draft.splice(to, 0, draft.splice(from, 1)[0]);
+      draw();
+    }
+
+    function editor(p, showTotal) {
+      const rows = orderedEtfs(draftOrder).map(e => {
+        const percent = el("input", { type: "number", min: 0, max: 100, step: "any", value: p.weights[e.isin], className: "alloc-num" });
+        percent.setAttribute("aria-label", `${e.name} percentage`);
+        percent.disabled = p.hidden.includes(e.isin);
+        percent.oninput = () => {
+          p.weights[e.isin] = Math.min(100, Math.max(0, parseFloat(percent.value) || 0));
+          showTotal();
+        };
+        const hide = el("input", { type: "checkbox", checked: p.hidden.includes(e.isin) });
+        hide.onchange = () => {
+          p.hidden = p.hidden.filter(x => x !== e.isin).concat(hide.checked ? [e.isin] : []);
+          percent.disabled = hide.checked;
+          showTotal();
+        };
+        return el("div", { className: "edit-row" }, el("span", { textContent: e.name }), percent,
+          el("label", {}, hide, " hidden"));
+      });
+      const fill = button("Copy the mix on screen", () => { Object.assign(p, currentMix()); draw(); });
+      return el("div", { className: "editor" }, ...rows, fill);
+    }
+
+    function draw() {
+      list.textContent = "";
+      error.textContent = "";
+      if (!draft.length) list.append(el("li", { className: "empty", textContent: "No presets yet. Use \"+ Save mix\", or import a file." }));
+      draft.forEach((p, i) => {
+        const handle = el("span", { className: "handle", textContent: "\u2630", draggable: true, title: "Drag to reorder" });
+        handle.ondragstart = ev => { dragged = i; ev.dataTransfer.setData("text/plain", p.name); };
+        handle.ondragend = () => dragged = null;
+        const name = el("input", { type: "text", value: p.name, className: "name", autocomplete: "off" });
+        name.setAttribute("aria-label", "Preset name");
+        name.oninput = () => p.name = name.value;
+        const sum = el("span", { className: "sum" });
+        const showTotal = () => {
+          sum.textContent = tidy(total(p)) + "%";
+          sum.classList.toggle("off", Math.abs(total(p) - 100) >= 0.05);
+        };
+        showTotal();
+        const icon = (text, label, onclick, disabled) => {
+          const b = button(text, onclick, { disabled, title: label });
+          b.setAttribute("aria-label", `${label}: ${p.name}`);
+          return b;
+        };
+        const edit = button(open === p ? "Done" : "Edit", () => { open = open === p ? null : p; draw(); }, { className: "edit" });
+        edit.setAttribute("aria-expanded", open === p);
+        const li = el("li", {}, el("div", { className: "preset-line" }, handle, name, sum, edit,
+          icon("\u25B2", "Move up", () => move(i, i - 1), i === 0),
+          icon("\u25BC", "Move down", () => move(i, i + 1), i === draft.length - 1),
+          icon("\u2715", "Delete", () => { draft.splice(i, 1); draw(); })));
+        if (open === p) li.append(editor(p, showTotal));
+        li.ondragover = ev => ev.preventDefault();
+        li.ondrop = ev => { ev.preventDefault(); move(dragged, i); dragged = null; };
+        list.append(li);
+      });
+    }
+
+    function exportFile() {
+      const data = draft.map(p => ({ name: p.name.trim(), weights: p.weights, hidden: p.hidden, order: p.order }));
+      const link = el("a", { download: "etf-presets.json" });
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);  // phones may ask first before downloading
+    }
+
+    // Import adds to the list. A preset with the same name is only replaced after asking.
+    file.onchange = async () => {
+      const picked = file.files[0];
+      if (!picked) return;
+      let data = null;
+      try { data = JSON.parse(await picked.text()); } catch (e) {}
+      file.value = "";  // so the same file can be picked again
+      const isins = ETFS.map(e => e.isin);
+      const valid = p => p && typeof p.name === "string" && p.name.trim() &&
+        p.weights && typeof p.weights === "object" &&
+        Object.entries(p.weights).every(([k, v]) => isins.includes(k) && Number.isFinite(v) && v >= 0 && v <= 100) &&
+        (p.hidden === undefined || (Array.isArray(p.hidden) && p.hidden.every(x => isins.includes(x)))) &&
+        (p.order === undefined || (Array.isArray(p.order) && p.order.every(x => isins.includes(x))));
+      if (!Array.isArray(data) || !data.length || !data.every(valid))
+        return void (error.textContent = "That file is not a preset export from this page. Nothing was imported.");
+      const incoming = new Map(data.map(p => [p.name.trim(), copy({ ...p, name: p.name.trim() })]));
+      const clashes = draft.filter(p => incoming.has(p.name)).map(p => p.name);
+      if (clashes.length && !confirm(`Replace these presets with the ones from the file?\n\n${clashes.join("\n")}\n\nCancel imports nothing.`)) return;
+      draft = draft.map(p => incoming.has(p.name) ? { ...incoming.get(p.name), was: p.was } : p)
+        .concat([...incoming.values()].filter(p => !clashes.includes(p.name)));
+      open = null;
+      draw();
+    };
+
+    function save() {
+      const names = draft.map(p => p.name.trim());
+      if (names.some(n => !n)) return void (error.textContent = "Every preset needs a name.");
+      const double = names.find((n, i) => names.indexOf(n) !== i);
+      if (double) return void (error.textContent = `Two presets are called "${double}". Give one another name.`);
+      // Keep the compare dropdowns pointing at renamed presets.
+      const renamed = new Map(draft.filter(p => p.was !== p.name.trim()).map(p => [p.was, p.name.trim()]));
+      document.querySelectorAll('select[id^="cmp-"] option').forEach(o => {
+        if (renamed.has(o.value)) o.value = o.text = renamed.get(o.value);
+      });
+      presets = draft.map((p, i) => ({
+        name: names[i], hidden: p.hidden, order: p.order,
+        weights: Object.fromEntries(ETFS.map(e => [e.isin, p.hidden.includes(e.isin) ? 0 : p.weights[e.isin]]))
+      }));
+      store();
+      render();
+      if (draftOrder.join() !== ORDER.join()) setOrder(draftOrder);
+      dlg.close();
+    }
+
+    // The page is scaled with zoom, so the list height is corrected for it.
+    list.style.maxHeight = innerHeight * 0.5 / (+document.body.style.zoom || 1) + "px";
+    etfList.style.maxHeight = list.style.maxHeight;
+    dlg.append(
+      el("h3", { textContent: "Manage presets" }), list,
+      el("details", {}, el("summary", { textContent: "ETF order" }), etfList), error, file,
+      el("div", { className: "dlg-foot" },
+        button("Import", () => file.click()),
+        button("Export", exportFile),
+        button("Cancel", () => dlg.close(), { className: "push" }),
+        button("Save changes", save, { className: "primary" })));
+    dlg.onclose = () => dlg.remove();
+    drawEtfs();
+    draw();
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  render();
+})();
+</script>
+<script>
+(() => {
+  const sec = document.createElement("div");
+  sec.className = "chart-card";
+  sec.id = "compare";
+  const col = s => `<div><select id="cmp-${s}" aria-label="Mix ${s}"></select></div>`;
+  sec.innerHTML = `<div class="card-head"><h2>Compare two mixes</h2></div>
+    <div class="two-col">${col("A")}${col("B")}</div>
+    <div class="bar-legend" id="cmp-bar-legend"></div>
+    <div class="cmp-kpis" id="cmp-kpis"></div>
+    <div class="bar-grid" id="cmp-bars"></div>
+    <details><summary>Details</summary><div class="table-wrap"><table id="cmp-table"></table></div></details>`;
+  document.querySelector(".container").appendChild(sec);
+  const $ = id => document.getElementById(id);
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem("etfAllocatorPresets")) || presetList(); }
+    catch (e) { return presetList(); }
+  }
+
+  // Benchmark for the comparison: 100% of this ETF.
+  const BENCH = "__benchmark__", BENCH_ISIN = "IE00B4L5Y983"; // iShares Core MSCI World
+
+  function fill() {
+    ["A", "B"].forEach((s, i) => {
+      const el = $("cmp-" + s), old = el.options.length ? el.value : null;
+      const names = saved().map(p => p.name);
+      el.textContent = "";
+      el.add(new Option("Current mix", ""));
+      el.add(new Option("Benchmark: " + ETFS.find(e => e.isin === BENCH_ISIN).name, BENCH));
+      names.forEach(n => el.add(new Option(n, n)));
+      // Keep the selection if it still exists; otherwise use a preset, or benchmark vs current mix.
+      el.value = ["", BENCH, ...names].includes(old) ? old : (names[i] || (i === 0 ? BENCH : ""));
+    });
+    draw();
+  }
+
+  function stats(name) {
+    const p = name === BENCH ? { weights: { [BENCH_ISIN]: 100 } } : saved().find(p => p.name === name);
+    const w = ETFS.map(e => p ? (p.weights[e.isin] || 0) : effAlloc(e));
+    const total = w.reduce((a, b) => a + b, 0) || 1;
+    const out = { m: {}, reg: {}, sec: {} };
+    const add = (obj, k, v) => obj[k] = (obj[k] || 0) + v;
+    ETFS.forEach((e, i) => {
+      const x = w[i] / total;
+      add(out.m, "TER", e.ter * x);
+      add(out.m, "Avg. fund top 10", e.top10 * x);
+      add(out.m, "Dividends paid out", e.paidOut * x);
+      add(out.m, "Dividends reinvested", e.reinvested * x);
+      add(out.m, "Large cap", e.caps.large * x);
+      add(out.m, "Mid cap", e.caps.mid * x);
+      add(out.m, "Small cap", e.caps.small * x);
+      for (const k in e.regions) add(out.reg, k, e.regions[k] * x);
+      for (const k in e.sectors) add(out.sec, k, e.sectors[k] * x);
+      add(out.m, e.name, w[i] / total * 100);
+    });
+    return out;
+  }
+
+  // Grouped bars: the two chosen mixes next to each other for every category.
+  function drawBars(a, b) {
+    const names = ["A", "B"].map(s => $("cmp-" + s).selectedOptions[0].text);
+    const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    $("cmp-bar-legend").innerHTML = ["First", "Second"].map((label, i) =>
+      `<span><span class="swatch${i ? " b" : ""}"></span>${label}: ${esc(names[i])}</span>`).join("");
+
+    const chart = (title, key, list) => {
+      const rows = list.map(k => [k, a[key][k] || 0, b[key][k] || 0]).filter(r => r[1] > 0.05 || r[2] > 0.05);
+      const max = Math.max(1, ...rows.flatMap(r => [r[1], r[2]]));
+      const bar = (k, v, i) => `<div class="bar-line" title="${k} - ${esc(names[i])}: ${v.toFixed(2)}%">
+        <div class="bar-track"><div class="bar-fill ${i ? "b" : "a"}" style="width:${v / max * 100}%"></div></div>
+        <span class="bar-val">${v.toFixed(1)}%</span></div>`;
+      return `<div><h3>${title}</h3>` + rows.map(([k, x, y]) =>
+        `<div class="bar-row"><span>${k}</span><div>${bar(k, x, 0)}${bar(k, y, 1)}</div></div>`).join("") + "</div>";
+    };
+    // Single figures, the same as in the overview.
+    $("cmp-kpis").innerHTML = [["TER", "Blended TER"], ["Avg. fund top 10"], ["Dividends paid out"], ["Dividends reinvested"]]
+      .map(([k, label]) => `<div class="cmp-kpi"><div class="label">${label || k}</div>` + [a, b].map((mix, i) =>
+        `<div class="val" title="${esc(names[i])}"><span class="swatch${i ? " b" : ""}"></span>${mix.m[k].toFixed(2)}%</div>`).join("") + "</div>").join("");
+
+    $("cmp-bars").innerHTML = chart("ETFs", "m", orderedEtfs().map(e => e.name)) +
+      chart("Regions", "reg", Object.keys(REGION_COLORS)) +
+      chart("Market cap", "m", ["Large cap", "Mid cap", "Small cap"]) +
+      chart("Sectors", "sec", Object.keys(SECTOR_COLORS));
+  }
+
+  function draw() {
+    const [a, b] = ["A", "B"].map(s => stats($("cmp-" + s).value));
+    drawBars(a, b);
+        const group = (title, key, names) => {
+      const list = names || Object.keys(a[key]);
+      return `<tr class="group-head"><th colspan="4">${title}</th></tr>` +
+        list.map(k => {
+          const x = a[key][k] || 0, y = b[key][k] || 0, d = y - x;
+          return `<tr><td style="padding-left:18px">${k}</td>
+            <td class="num">${x.toFixed(2)}%</td>
+            <td class="num">${y.toFixed(2)}%</td>
+            <td class="num">${d > 0 ? "+" : ""}${d.toFixed(2)}</td></tr>`;
+        }).join("");
+    };
+    $("cmp-table").innerHTML = `<tr><th>Figure</th><th class="num">First</th>
+      <th class="num">Second</th><th class="num">Difference (points)</th></tr>` +
+      group("ETF allocation", "m", orderedEtfs().filter(e => !HIDDEN.has(e.isin) || a.m[e.name] || b.m[e.name]).map(e => e.name)) +
+      group("Costs, concentration and dividends", "m", ["TER", "Avg. fund top 10", "Dividends paid out", "Dividends reinvested"]) +
+      group("Region split", "reg") +
+      group("Market cap", "m", ["Large cap", "Mid cap", "Small cap"]) +
+      group("Sectors", "sec");
+  }
+
+  sec.addEventListener("change", draw);
+  document.addEventListener("input", draw);
+  document.addEventListener("click", draw);
+  new MutationObserver(fill).observe(document.querySelector(".presets"), { childList: true });
+  fill();
+})();
+</script>
+
+<script>
+// Rebalancing calculator: how to invest an amount to get as close as possible to the mix above.
+(() => {
+  const KEY = "etfAllocatorHoldings";
+  const $ = id => document.getElementById(id);
+  let state = { cash: 0, buyOnly: true, held: {} };
+  // Amounts are never stored, so a refresh clears them. Earlier versions did store them: remove those copies.
+  try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+
+  // Accepts 1234,56 / 1234.56 / 1.234,56 / 1,234.56. A separator followed by exactly 3 digits means thousands.
+  function parseMoney(text) {
+    const s = text.replace(/[^0-9.,]/g, "");
+    const last = Math.max(s.lastIndexOf("."), s.lastIndexOf(","));
+    if (last < 0) return +s || 0;
+    const digits = t => t.replace(/[.,]/g, "");
+    const decimals = s.slice(last + 1);
+    const n = decimals.length === 3 ? +digits(s) : +(digits(s.slice(0, last)) + "." + decimals);
+    return Math.round((n || 0) * 100) / 100;
+  }
+
+  // Least-squares fit: every fund's shortfall shrinks towards the same size, without selling.
+  function buyOnlyTrades(gaps, cash) {
+    const sorted = gaps.filter(g => g > 0).sort((a, b) => b - a);
+    let sum = 0, cut = sorted[0] || 0;  // without cash, nothing is bought
+    sorted.forEach((g, i) => {
+      sum += g;
+      const c = (sum - cash) / (i + 1);
+      if (g > c) cut = c;
+    });
+    return gaps.map(g => Math.max(0, g - cut));
+  }
+
+  const euro = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = n => n.toFixed(1) + "%";
+
+  window.updateRebalance = () => {
+    const held = ETFS.map(e => HIDDEN.has(e.isin) ? 0 : state.held[e.isin] || 0);
+    const now = held.reduce((a, b) => a + b, 0);
+    const allocSum = ETFS.reduce((s, e) => s + effAlloc(e), 0);
+    const target = ETFS.map(e => allocSum > 0 ? effAlloc(e) / allocSum : 0);
+    // Buying alone reaches the target once the total is large enough for the most overweight fund,
+    // and never if a fund you own has a 0% target.
+    const stuck = ETFS.filter((e, i) => held[i] > 0 && target[i] === 0).map(e => e.name);
+    const need = Math.max(0, Math.max(0, ...held.map((h, i) => target[i] > 0 ? h / target[i] : 0)) - now);
+    // Buy only with no amount filled in: show the smallest investment that reaches the target.
+    const showMinimum = state.buyOnly && state.cash === 0 && allocSum > 0 && !stuck.length;
+    const cash = showMinimum ? need : state.cash, total = now + cash;
+    const gaps = held.map((h, i) => target[i] * total - h);
+    const trades = allocSum <= 0 ? gaps.map(() => 0) : state.buyOnly ? buyOnlyTrades(gaps, cash) : gaps;
+
+    ETFS.forEach((e, i) => {
+      const t = Math.round(trades[i] * 100) / 100, after = held[i] + trades[i];
+      $("reb-now-" + i).closest("tr").hidden = HIDDEN.has(e.isin);
+      $("reb-now-" + i).textContent = now > 0 ? pct(held[i] / now * 100) : "–";
+      $("reb-target-" + i).textContent = pct(target[i] * 100);
+      const cell = $("reb-trade-" + i);
+      cell.textContent = t > 0 ? "Buy " + euro(t) : t < 0 ? "Sell " + euro(-t) : "–";
+      cell.style.cssText = "font-weight:600;white-space:nowrap;color:" + (t > 0 ? "var(--good)" : t < 0 ? "var(--bad)" : "var(--muted)");
+      $("reb-after-" + i).textContent = euro(after);
+      $("reb-afterpct-" + i).textContent = total > 0 ? pct(after / total * 100) : "–";
+    });
+
+    const net = trades.reduce((a, b) => a + b, 0);
+    $("reb-total").innerHTML = `<td>Total</td><td class="num">${euro(now)}</td><td></td><td class="num">${allocSum > 0 ? "100.0%" : "–"}</td>
+      <td class="num">${euro(net)}</td><td class="num">${euro(now + net)}</td><td></td>`;
+
+    let note = "";
+    if (allocSum <= 0) note = "Set a mix in the table above first.";
+    else if (total <= 0) note = "Fill in your holdings, an amount to invest, or both.";
+    else {
+      if (Math.abs(allocSum - 100) >= 0.05) note = `The mix above adds up to ${allocSum.toFixed(1)}%, so it is scaled to 100% here. `;
+      if (!state.buyOnly) note += "This reaches the target mix exactly.";
+      else {
+        if (stuck.length) note += `Buying alone can't reach the target, because the mix has 0% in: ${stuck.join(", ")}.`;
+        else if (showMinimum) note += need > 0.01
+          ? `No amount filled in, so this shows the minimum you would need to invest to reach the target by only buying: €${euro(need)}.`
+          : "Your holdings already match the target mix.";
+        else if (need - state.cash > 0.01) note += `This gets as close as possible without selling. To reach the target exactly by only buying, you would need to invest €${euro(need)}.`;
+        else note += "This reaches the target mix exactly.";
+      }
+    }
+    const left = ETFS.filter(e => HIDDEN.has(e.isin) && state.held[e.isin] > 0);
+    if (left.length) note += ` Not counted, because hidden: ${left.map(e => `${e.name} (\u20AC${euro(state.held[e.isin])})`).join(", ")}.`;
+    $("reb-note").textContent = note;
+  };
+
+  function changed() {
+    updateRebalance();
+  }
+
+  function bindMoney(input, value, set) {
+    input.value = value || "";
+    input.oninput = () => { set(parseMoney(input.value)); changed(); };
+    input.onblur = () => { input.value = parseMoney(input.value) || ""; };
+    input.placeholder = "0";
+  }
+
+  $("reb-rows").innerHTML = ETFS.map((e, i) => `<tr><td class="etf-name">${e.name}</td>
+    <td class="num"><input type="text" class="alloc-num money" id="reb-held-${i}" inputmode="decimal" autocomplete="off" aria-label="Value now of ${e.name} in euros"></td>
+    <td class="num" id="reb-now-${i}"></td><td class="num" id="reb-target-${i}"></td><td class="num" id="reb-trade-${i}"></td>
+    <td class="num" id="reb-after-${i}"></td><td class="num" id="reb-afterpct-${i}"></td></tr>`).join("");
+  ETFS.forEach((e, i) => bindMoney($("reb-held-" + i), state.held[e.isin], v => state.held[e.isin] = v));
+  bindMoney($("reb-cash"), state.cash, v => state.cash = v);
+  // Pasting several lines (a column from a spreadsheet) fills the rows below, skipping hidden ETFs.
+  $("reb-rows").addEventListener("paste", ev => {
+    const lines = ev.clipboardData.getData("text").replace(/\s+$/, "").split(/\r\n|\r|\n|\t/);
+    if (lines.length < 2 || !ev.target.matches("input")) return;  // one value: paste as usual
+    ev.preventDefault();
+    const inputs = [...$("reb-rows").querySelectorAll("tr:not([hidden]) input")];
+    const start = inputs.indexOf(ev.target);
+    lines.slice(0, inputs.length - start).forEach((line, i) => {
+      if (!/\d/.test(line)) return;  // an empty line leaves that row as it is
+      const input = inputs[start + i];
+      input.value = line;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.onblur();
+    });
+    const extra = lines.length - (inputs.length - start);
+    if (extra > 0) $("reb-note").textContent += ` ${extra} pasted value(s) did not fit below this row and were ignored.`;
+  });
+  $("reb-buyonly").checked = state.buyOnly;
+  $("reb-buyonly").onchange = ev => { state.buyOnly = ev.target.checked; changed(); };
+  updateRebalance();
+})();
+</script>
+
+<script>
+applyOrder();
+enableRowOrder();
+keepSlidersOnScroll();
+showHidden();
+
+// The menu works as tabs. The open tab is kept in the address, so a refresh stays on it.
+(() => {
+  const links = [...document.querySelectorAll("nav a")];
+  const ids = links.map(a => a.hash.slice(1));
+  function show(id) {
+    if (!ids.includes(id)) id = ids[0];
+    ids.forEach(x => document.getElementById(x).hidden = x !== id);
+    links.forEach(a => a.hash === "#" + id
+      ? a.setAttribute("aria-current", "page")
+      : a.removeAttribute("aria-current"));
+    fit();
+  }
+  // Page size: the open tab is scaled to fit the window at 100% browser zoom. Browser zoom (Ctrl + and -)
+  // then works on top of that, so its level is worked out here and left out of the fit.
+  try { localStorage.removeItem("etfAllocatorZoom"); } catch (e) {}  // from the former zoom buttons
+  // The browser doesn't report its zoom level, only devicePixelRatio: zoom level x Windows display scale (100%,
+  // 125%, 150%...). The display scale is the one that turns the reported screen size into a real screen
+  // resolution. If several fit, or none, the window decides: its outer width doesn't change with zoom and its
+  // inner width does, which gives a rough level (a browser sidebar makes it too high).
+  const SCREENS = [[1366, 768], [1920, 1080], [1920, 1200], [2160, 1440], [2240, 1400], [2256, 1504], [2560, 1080],
+    [2560, 1440], [2560, 1600], [2880, 1800], [2880, 1920], [3000, 2000], [3440, 1440], [3840, 1600], [3840, 2160],
+    [3840, 2400], [5120, 1440], [5120, 2160], [5120, 2880]];
+  function realScreen(display) {
+    const w = Math.max(screen.width, screen.height) * display, h = Math.min(screen.width, screen.height) * display;
+    return SCREENS.some(([a, b]) => Math.abs(a - w) <= 2 && Math.abs(b - h) <= 2);
+  }
+  function browserZoom() {
+    if (matchMedia("(pointer: coarse)").matches) return 1;  // pinching on a touch screen doesn't change the layout
+    const rough = outerWidth / innerWidth || 1;
+    const displays = Array.from({ length: 13 }, (_, i) => 1 + i / 4);  // 100% to 400%
+    const known = displays.filter(realScreen);
+    const levels = (known.length ? known : displays).map(d => devicePixelRatio / d);
+    const off = z => Math.abs(Math.log(z / rough));
+    const level = levels.reduce((a, b) => off(b) < off(a) ? b : a);
+    return Math.abs(level - 1) < 0.01 ? 1 : level;
+  }
+  let zoom = 1;
+  function apply(z, width) {
+    zoom = z;
+    document.body.style.zoom = z;
+    document.body.style.width = width ? width / z + "px" : "";
+  }
+  // The whole page uses one size, measured on the overview, so the header never changes between tabs.
+  // The other tabs have less content, so their card is enlarged to fill the same height.
+  function fit() {
+    if (PHONE.matches) {
+      apply(1, 0);
+      ids.forEach(id => document.getElementById(id).style.zoom = 1);
+      document.getElementById("breakdown").style.gridTemplateColumns = "";
+      return;
+    }
+    // The window size as it would be at 100% browser zoom. The page keeps that width at every
+    // zoom level, so zooming only makes it larger or smaller and never stretches or rearranges the cards.
+    const level = browserZoom(), width = innerWidth * level, height = innerHeight * level;
+    const fixedWidth = level === 1 ? 0 : width;
+    const breakdown = document.getElementById("breakdown");
+    breakdown.style.gridTemplateColumns = fixedWidth > 800 ? "minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr)" : "";
+    const page = document.querySelector(".container");
+    const overview = document.getElementById("overview");
+    const current = ids.map(id => document.getElementById(id)).find(el => !el.hidden);
+    const landscape = innerWidth >= innerHeight * 1.4;  // otherwise: just scroll
+    ids.forEach(id => document.getElementById(id).style.zoom = 1);
+    // Opened sections (details) may scroll; they don't change the size.
+    const open = [...page.querySelectorAll("details[open]")];
+    open.forEach(d => d.open = false);
+    // The size is worked out as if 5 ETFs are shown, so hiding or showing ETFs never changes it.
+    const rows = [...document.querySelectorAll("#etf-rows tr, #reb-rows tr")];
+    const wasHidden = rows.map(r => r.hidden);
+    rows.forEach((r, i) => r.hidden = i % ETFS.length >= 5);
+    current.hidden = true;
+    overview.hidden = false;
+
+    apply(1, fixedWidth);
+    if (landscape) {
+      // 1250 is the narrowest width at which the tables still have room.
+      apply(Math.max(0.65, Math.min(2, height / page.offsetHeight, width / 1250)), fixedWidth);
+      // Text can wrap differently at the new size, so check the result once.
+      const actual = page.getBoundingClientRect().height;
+      if (actual > height) apply(Math.max(0.65, zoom * height / actual), fixedWidth);
+    }
+    const target = overview.getBoundingClientRect().height;
+    overview.hidden = true;
+    current.hidden = false;
+
+    if (current !== overview && landscape) {
+      // At most 1.4 times larger, and never so large that the card gets narrower than 1000.
+      const most = Math.max(1, Math.min(1.4, page.clientWidth / 1000));
+      let k = Math.max(1, Math.min(most, target / current.getBoundingClientRect().height));
+      current.style.zoom = k;
+      const height = current.getBoundingClientRect().height;
+      if (height > target) current.style.zoom = Math.max(1, k * target / height);
+    }
+    rows.forEach((r, i) => r.hidden = wasHidden[i]);
+    open.forEach(d => d.open = true);
+  }
+  window.addEventListener("resize", fit);
+  links.forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();  // no jumping or scrolling to the section
+    history.replaceState(null, "", a.hash);
+    show(a.hash.slice(1));
+  }));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
+
+</body></html>
