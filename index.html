@@ -289,9 +289,35 @@
   #sectorBars { min-height: 292px; }
   .sort button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 
+  /* The (i) buttons and the one box they share. .info is doubled to win from the button styles of each toolbar. */
+  button.info.info {
+    display: inline-flex; align-items: center; justify-content: center; position: relative; flex: none;
+    width: 15px; height: 15px; min-width: 0; min-height: 0; margin: 0 0 0 5px; padding: 0; vertical-align: 1px;
+    border: 1px solid currentColor; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+    font: 700 10px/1 Georgia, serif; letter-spacing: 0;
+  }
+  button.info.info:hover, button.info.info[aria-expanded="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .with-info { display: inline-flex; align-items: center; }
+  .presets button.info.info { margin-left: -4px; }
+  /* These take no room from the table and the tiles, so the page keeps its size: the icon sits in the space
+     between two columns (the last column has room of its own), or in the corner of a tile. */
+  th:not(:last-child) button.info.info { margin: 0 -15px 0 2px; width: 13px; height: 13px; }
+  .side .kpi { position: relative; }
+  .side .kpi button.info.info { position: absolute; top: 4px; right: 5px; margin: 0; }
+  /* Fixed and outside the cards, so a scrolling table can't cut it off. The script sets its place. */
+  #info-tip {
+    position: fixed; top: 0; left: 0; z-index: 30; width: max-content; overflow-y: auto; white-space: pre-line;
+    padding: 10px 12px; background: #fff; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.16); font-size: 0.84rem; line-height: 1.45;
+  }
+  #info-tip:empty { opacity: 0; pointer-events: none; }
+
   /* Touch screens can't drag the row handle reliably, so they get up and down buttons instead. */
-  .move, .phone-only { display: none; }
+  .move { display: none; }
   @media (pointer: coarse) {
+    button.info.info { width: 18px; height: 18px; font-size: 12px; }
+    button.info.info::after { content: ""; position: absolute; inset: -10px -6px; }  /* a larger area to tap */
+    th button.info.info::after { inset: -10px -4px; }
     .drag { display: none; }
     .move { display: inline-flex; gap: 4px; float: right; margin-left: 6px; }
     .move button { width: 40px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--brand); font-size: 0.8rem; }
@@ -314,8 +340,6 @@
     input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; vertical-align: -5px; }
     #rebalance label { padding: 6px 0; }
     summary { padding: 10px 0; }
-    .phone-only { display: block; }
-    .phone-only p { margin: 0 0 8px; font-size: 0.85rem; }
 
     /* The total stays in view while the cards below it scroll. Both versions are equally tall, so nothing jumps. */
     #allocation { display: flex; flex-direction: column; }
@@ -334,8 +358,14 @@
     #picker-list label { min-height: 40px; }
 
     #etf-rows, #reb-rows, #allocation table, #rebalance table, #allocation tfoot, #rebalance tfoot { display: block; }
-    #allocation thead, #rebalance thead { display: none; }
     #allocation tr, #rebalance tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line-strong); }
+    /* The headings stay once above the cards, for their (i) buttons. */
+    #allocation thead, #rebalance thead { display: block; }
+    #allocation thead tr, #rebalance thead tr { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 10px; border: none; border-radius: 10px; background: var(--brand-soft); }
+    #allocation th, #rebalance th { padding: 4px 0; border: none; background: none; text-align: left; font-size: 0.74rem; white-space: normal; }
+    #allocation th button.info.info, #rebalance th button.info.info { width: 18px; height: 18px; margin: 0 0 0 5px; }
+    #allocation th:nth-child(-n+2), #rebalance th:first-child { display: none; }
+    #allocation th:last-child { grid-column: span 2; }
     #allocation td, #rebalance td { padding: 0; border: none; text-align: left; }
     #allocation td:first-child, #rebalance td:first-child { grid-column: 1 / -1; min-width: 0; }
     #allocation td.etf-name, #rebalance td.etf-name { padding: 2px 0 2px 14px; }
@@ -427,7 +457,7 @@
   <div id="overview">
   <section class="card" id="allocation">
     <div class="card-head">
-      <h2>Allocation</h2>
+      <h2>Allocation<button type="button" class="info" data-info="allocation" aria-label="About the allocation" aria-expanded="false">i</button></h2>
       <div class="hide-bar">
         <button type="button" onclick="hideZero()">Hide 0% ETFs</button>
         <button type="button" onclick="resetAlloc()">Set all to 0%</button>
@@ -446,7 +476,8 @@
         <div class="sort" role="group" aria-label="Sort ETFs">
           <em>&#8645; Sort by</em>
           <button type="button" data-sort="name" onclick="setOrder(orderedEtfs().sort((a, b) => a.name.localeCompare(b.name)).map(e => e.isin))">Name</button>
-          <button type="button" data-sort="alloc" title="Largest allocation first" onclick="setOrder(orderedEtfs().sort((a, b) => effAlloc(b) - effAlloc(a)).map(e => e.isin))">Allocation</button>
+          <button type="button" data-sort="alloc" onclick="setOrder(orderedEtfs().sort((a, b) => effAlloc(b) - effAlloc(a)).map(e => e.isin))">Allocation</button>
+          <button type="button" class="info" data-info="sort" aria-label="About sorting" aria-expanded="false">i</button>
         </div>
       <div id="status-msg" class="ok">Total allocation: 100.0%</div>
       <div id="warn-msg" class="warn">
@@ -460,14 +491,14 @@
           <tr>
             <th>ETF</th>
             <th class="num">Allocation</th>
-            <th class="num">TER</th>
-            <th class="num" title="Dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs.">Div. paid out</th>
-            <th class="num" title="Dividends the ETF keeps and reinvests, so they are already part of its price. 0% for distributing ETFs.">Div. reinvested</th>
-            <th class="num">Top 10</th>
-            <th class="num">NA</th>
-            <th class="num">EU+UK</th>
-            <th class="num">APAC</th>
-            <th class="num">Large / Mid / Small</th>
+            <th class="num">TER<button type="button" class="info" data-info="ter" aria-label="About TER" aria-expanded="false">i</button></th>
+            <th class="num">Div. paid out<button type="button" class="info" data-info="paidOut" aria-label="About dividends paid out" aria-expanded="false">i</button></th>
+            <th class="num">Div. reinvested<button type="button" class="info" data-info="reinvested" aria-label="About dividends reinvested" aria-expanded="false">i</button></th>
+            <th class="num">Top 10<button type="button" class="info" data-info="top10Column" aria-label="About the top 10 column" aria-expanded="false">i</button></th>
+            <th class="num">NA<button type="button" class="info" data-info="na" aria-label="About NA" aria-expanded="false">i</button></th>
+            <th class="num">EU+UK<button type="button" class="info" data-info="eu" aria-label="About EU+UK" aria-expanded="false">i</button></th>
+            <th class="num">APAC<button type="button" class="info" data-info="apac" aria-label="About APAC" aria-expanded="false">i</button></th>
+            <th class="num">Large / Mid / Small<button type="button" class="info" data-info="caps" aria-label="About large, mid and small" aria-expanded="false">i</button></th>
           </tr>
         </thead>
         <tbody id="etf-rows"></tbody>
@@ -487,32 +518,25 @@
         </tfoot>
       </table>
     </div>
-    <!-- On a computer these explanations appear when you point at a figure. -->
-    <details class="phone-only">
-      <summary>What do these figures mean?</summary>
-      <p><strong>Div. paid out:</strong> dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs.</p>
-      <p><strong>Div. reinvested:</strong> dividends the ETF keeps and reinvests, so they are already part of its price. 0% for distributing ETFs. &asymp; means an estimate from the 2025 annual report.</p>
-      <p><strong>Top 10 in the total:</strong> <span id="top10-note"></span></p>
-    </details>
   </section>
 
   <div class="charts-grid" id="breakdown">
     <section class="chart-card">
-      <div class="card-head"><h2>Regions</h2></div>
+      <div class="card-head"><h2>Regions<button type="button" class="info" data-info="regionsCard" aria-label="About regions" aria-expanded="false">i</button></h2></div>
       <div id="regionBars"></div>
     </section>
     <section class="chart-card">
-      <div class="card-head"><h2>Sectors</h2></div>
+      <div class="card-head"><h2>Sectors<button type="button" class="info" data-info="sectorsCard" aria-label="About sectors" aria-expanded="false">i</button></h2></div>
       <div id="sectorBars"></div>
     </section>
     <div class="side">
   <div class="summary-strip">
-    <div class="kpi"><div class="label">Blended TER</div><div class="val" id="kpi-ter"></div></div>
-    <div class="kpi"><div class="label">Top 10 companies</div><div class="val" id="kpi-top10"></div></div>
-    <div class="kpi"><div class="label">Dividends paid out</div><div class="val" id="kpi-paidout"></div></div>
+    <div class="kpi"><div class="label">Blended TER<button type="button" class="info" data-info="blendedTer" aria-label="About blended TER" aria-expanded="false">i</button></div><div class="val" id="kpi-ter"></div></div>
+    <div class="kpi"><div class="label">Top 10 companies<button type="button" class="info" data-info="top10" aria-label="About top 10 companies" aria-expanded="false">i</button></div><div class="val" id="kpi-top10"></div></div>
+    <div class="kpi"><div class="label">Dividends paid out<button type="button" class="info" data-info="paidOut" aria-label="About dividends paid out" aria-expanded="false">i</button></div><div class="val" id="kpi-paidout"></div></div>
   </div>
     <section class="chart-card" id="cap-card">
-      <div class="card-head"><h2>Market cap</h2></div>
+      <div class="card-head"><h2>Market cap<button type="button" class="info" data-info="capsCard" aria-label="About market cap" aria-expanded="false">i</button></h2></div>
       <div id="capBars"></div>
     </section>
     </div>
@@ -525,19 +549,25 @@
         <h2>Rebalancing calculator</h2>
         <ul class="hint" style="padding-left:1.2em;line-height:1.6">
           <li>Fill in what each ETF is worth now and how much you want to invest.</li>
-          <li>The target follows your current selection in overview.</li>
           <li>Your amounts are not saved: they are cleared when you refresh or close this page.</li>
-          <li>You can paste a whole column of values into the first box.</li>
         </ul>
       </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:12px;font-size:0.88rem">
-      <label>Amount to invest &euro; <input type="text" class="alloc-num money" id="reb-cash" inputmode="decimal" autocomplete="off"></label>
-      <label><input type="checkbox" id="reb-buyonly" checked> Buy only, never sell</label>
+      <span class="with-info"><label>Amount to invest &euro; <input type="text" class="alloc-num money" id="reb-cash" inputmode="decimal" autocomplete="off"></label><button type="button" class="info" data-info="rebCash" aria-label="About the amount to invest" aria-expanded="false">i</button></span>
+      <span class="with-info"><label><input type="checkbox" id="reb-buyonly" checked> Buy only, never sell</label><button type="button" class="info" data-info="rebBuyOnly" aria-label="About buy only" aria-expanded="false">i</button></span>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>ETF</th><th class="num">Value now (&euro;)</th><th class="num">Now %</th><th class="num">Target %</th><th class="num">Buy / sell (&euro;)</th><th class="num">After (&euro;)</th><th class="num">After %</th></tr></thead>
+        <thead><tr>
+          <th>ETF</th>
+          <th class="num">Value now (&euro;)<button type="button" class="info" data-info="rebValue" aria-label="About value now" aria-expanded="false">i</button></th>
+          <th class="num">Now %<button type="button" class="info" data-info="rebNow" aria-label="About now %" aria-expanded="false">i</button></th>
+          <th class="num">Target %<button type="button" class="info" data-info="rebTarget" aria-label="About target %" aria-expanded="false">i</button></th>
+          <th class="num">Buy / sell (&euro;)<button type="button" class="info" data-info="rebTrade" aria-label="About buy / sell" aria-expanded="false">i</button></th>
+          <th class="num">After (&euro;)<button type="button" class="info" data-info="rebAfter" aria-label="About the value after" aria-expanded="false">i</button></th>
+          <th class="num">After %<button type="button" class="info" data-info="rebAfterPct" aria-label="About after %" aria-expanded="false">i</button></th>
+        </tr></thead>
         <tbody id="reb-rows"></tbody>
         <tfoot><tr class="total-row" id="reb-total"></tr></tfoot>
       </table>
@@ -873,6 +903,112 @@ const TOP10_NOTE = "Combined weight of the 10 largest companies in the mix. Shar
   "With 100% in one fund it can differ from the Top 10 column, which counts share classes separately and can have another date. " +
   "n/a: unavailable, because a fund in the mix has no holdings data.";
 
+// The texts behind the (i) buttons. Each describes what the code below works out, so change them together.
+const NA_NOTE = "NA: North America, which is the United States and Canada.";
+const EU_NOTE = "EU (+UK): the United Kingdom, the eurozone and the rest of Europe, including Switzerland, Norway and Turkey.";
+const APAC_NOTE = "APAC: Asia-Pacific, which is Japan, Australasia and the rest of developed and emerging Asia.";
+const REGION_NOTE = "Where the companies in the mix are based, weighted by allocation.\n" +
+  [NA_NOTE, EU_NOTE, APAC_NOTE, "SA: Latin America, including Mexico.", "AF + ME: Africa and the Middle East."].join("\n");
+const SECTOR_NOTE = "What the companies in the mix do, weighted by allocation. The sectors are Morningstar's. The two State Street " +
+  "funds use another system (GICS), placed under the same names, so their split is not strictly comparable.";
+const CAP_NOTE = "Company size, measured by total stock market value (market cap). The size groups are Morningstar's: " +
+  "large includes giant companies and small includes micro companies. " +
+  "For the two State Street funds the split is from before their late-November 2026 index changes.";
+const CHART_NOTE = "\nParts of 0.05% or less are left out and the rest is scaled to 100%. Bar lengths are relative to the largest part.";
+const INFO = {
+  presets: "A preset stores the allocations, which ETFs are hidden and the order of the ETFs. A hidden ETF is stored as 0%. " +
+    "Presets are kept in this browser only. Manage can export them to a file and import them from one.",
+  allocation: "The share of each ETF in the mix. If the total is not 100%, all other figures are worked out as if it were scaled to 100%. " +
+    "A hidden ETF counts as 0%, and its percentage returns when it is shown again.",
+  sort: "Name sorts from A to Z, Allocation from largest to smallest. A filled button means the rows are in that order now. " +
+    "Rows stay in place when an allocation changes. Rebalancing and Compare use the same order.",
+  ter: "Total expense ratio: the yearly costs of the fund, as a % of the amount invested in it. They are taken out of the fund itself. " +
+    "The total is the average, weighted by allocation.",
+  blendedTer: "The average yearly fund costs (TER) of the ETFs in the mix, weighted by allocation.",
+  paidOut: "Dividends the ETF pays to you in cash, per year, as a % of its price. 0% for accumulating ETFs. " +
+    "The figure for a mix is the average, weighted by allocation.",
+  reinvested: "Dividends the ETF keeps and reinvests, per year, as a % of its price. They are already part of that price. " +
+    "0% for distributing ETFs. Accumulating index funds show the dividend yield of their index. " +
+    "The figure for a mix is the average, weighted by allocation.\n\u2248 means an estimate from the 2025 annual report.",
+  top10: TOP10_NOTE,
+  top10Column: "ETF rows: combined weight of the fund's 10 largest holdings.\nTotal: not an average of the rows. " + TOP10_NOTE,
+  na: NA_NOTE,
+  eu: EU_NOTE,
+  apac: APAC_NOTE,
+  caps: CAP_NOTE,
+  regionsCard: REGION_NOTE + CHART_NOTE,
+  sectorsCard: SECTOR_NOTE + CHART_NOTE,
+  capsCard: CAP_NOTE + CHART_NOTE,
+  regions: REGION_NOTE,
+  sectors: SECTOR_NOTE,
+  rebCash: "New money, on top of what the ETFs are worth now. If this is empty and Buy only is on, the table uses the smallest amount " +
+    "that reaches the target by only buying, if that is possible.",
+  rebBuyOnly: "On: nothing is sold. If the amount is too small to reach the target, it goes to the ETFs that are the most euros short, " +
+    "and the ETFs bought all end up the same number of euros below their target.\n" +
+    "Off: ETFs above their target are sold and ETFs below it are bought, so the target is reached exactly.",
+  rebValue: "What you own of each ETF now, in euros. Pasting a column of values fills the box you paste into and the ones below it. " +
+    "Hidden ETFs are not counted.",
+  rebNow: "The share of each ETF in the total value now.",
+  rebTarget: "The allocation in Overview, scaled to 100%. Hidden ETFs have no target.",
+  rebTrade: "What to buy or sell of each ETF, in euros. Amounts are not rounded to whole shares, and trading costs and taxes are not included. " +
+    "The total is everything bought minus everything sold.",
+  rebAfter: "Value now, plus what is bought or minus what is sold.",
+  rebAfterPct: "The share of each ETF in the total value after buying and selling. With Buy only on, it can differ from Target %.",
+  compare: "The first menu is the First mix, the second menu the Second. Current mix is what is set in Overview. " +
+    "The benchmark is 100% iShares Core MSCI World. Each mix is scaled to 100%.\n" +
+    "Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.",
+  difference: "Second minus First, in percentage points: from 20% to 25% is +5.00. Worked out before rounding, " +
+    "so it can be 0.01 off from the figures shown. n/a: one of the two figures is unavailable."
+};
+const infoButton = (key, label) =>
+  `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="false">i</button>`;
+
+// All (i) buttons share one box. The clicks are caught on the document, so redrawn buttons keep working.
+const infoTip = document.createElement("div");
+infoTip.id = "info-tip";
+infoTip.setAttribute("role", "status");  // screen readers read the text when it appears
+document.body.appendChild(infoTip);
+let infoFrom = null;  // the button whose text is open
+
+function closeInfo() {
+  if (!infoFrom) return;
+  infoFrom.setAttribute("aria-expanded", false);
+  infoFrom = null;
+  infoTip.textContent = "";
+}
+
+// Below the button, or above it if there is more room there, and always inside the window. A text that fits on neither side scrolls.
+function placeInfo() {
+  const zoom = +document.body.style.zoom || 1;  // the page is scaled with zoom, and so are the sizes set here
+  const width = document.documentElement.clientWidth, height = innerHeight, gap = 8;
+  const from = infoFrom.getBoundingClientRect();
+  if (!from.width || from.bottom < 0 || from.top > height) return closeInfo();
+  infoTip.style.maxWidth = Math.min(400, (width - 2 * gap) / zoom) + "px";
+  const below = height - from.bottom - 2 * gap, above = from.top - 2 * gap;
+  infoTip.style.maxHeight = Math.max(below, above) / zoom + "px";
+  const box = infoTip.getBoundingClientRect();
+  const left = Math.max(gap, Math.min(width - box.width - gap, from.left + from.width / 2 - box.width / 2));
+  const top = box.height > below && above > below ? from.top - gap - box.height : from.bottom + gap;
+  infoTip.style.left = left / zoom + "px";
+  infoTip.style.top = top / zoom + "px";
+}
+
+document.addEventListener("click", ev => {
+  if (ev.target.closest("#info-tip")) return;
+  const button = ev.target.closest(".info"), again = button === infoFrom;
+  closeInfo();
+  if (!button || again) return;
+  infoFrom = button;
+  button.setAttribute("aria-expanded", true);
+  infoTip.textContent = INFO[button.dataset.info];
+  infoTip.scrollTop = 0;
+  placeInfo();
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeInfo(); });
+document.addEventListener("focusout", ev => { if (ev.relatedTarget) closeInfo(); });  // moved on with Tab
+document.addEventListener("scroll", ev => { if (infoFrom && ev.target !== infoTip) placeInfo(); }, true);
+window.addEventListener("resize", closeInfo);
+
 // The weight of the 10 largest companies in a mix, or null if a fund in the mix has no holdings data.
 function mixTop10(weightOf) {
   const used = ETFS.filter(e => weightOf(e) > 0);
@@ -1127,7 +1263,7 @@ function buildTable() {
       </td>
       <td class="num">${e.ter.toFixed(2)}%</td>
       <td class="num">${e.paidOut.toFixed(2)}%</td>
-      <td class="num"${e.estimate ? ' title="Estimate from the 2025 annual report"' : ""}>${e.estimate ? "&asymp; " : ""}${e.reinvested.toFixed(2)}%</td>
+      <td class="num">${e.estimate ? "&asymp; " : ""}${e.reinvested.toFixed(2)}%</td>
       <td class="num">${e.top10.toFixed(2)}%</td>
       <td class="num">${e.regions.NA.toFixed(1)}%</td>
       <td class="num">${e.regions["EU (+UK)"].toFixed(1)}%</td>
@@ -1258,10 +1394,6 @@ function recalc() {
   markSort();
 }
 
-document.getElementById("tot-top10").title = TOP10_NOTE;
-document.getElementById("kpi-top10").parentNode.title = TOP10_NOTE;
-document.getElementById("top10-note").textContent = TOP10_NOTE;
-
 buildTable();
 recalc();
 </script>
@@ -1309,6 +1441,7 @@ recalc();
     box.append(
       button("+ Save mix", saveMix, { className: "tool save", title: "Save what is on screen as a preset" }),
       button("Manage", manage, { className: "tool manage", title: "Edit, reorder, delete, import or export presets" }));
+    box.insertAdjacentHTML("beforeend", infoButton("presets", "presets"));
     markPreset();
     window.dispatchEvent(new Event("resize"));  // the toolbar may have changed height
   }
@@ -1515,7 +1648,7 @@ recalc();
   sec.className = "chart-card";
   sec.id = "compare";
   const col = s => `<div><select id="cmp-${s}" aria-label="Mix ${s}"></select></div>`;
-  sec.innerHTML = `<div class="card-head"><h2>Compare two mixes</h2></div>
+  sec.innerHTML = `<div class="card-head"><h2>Compare two mixes${infoButton("compare", "the comparison")}</h2></div>
     <div class="two-col">${col("A")}${col("B")}</div>
     <div class="bar-legend" id="cmp-bar-legend"></div>
     <div class="cmp-kpis" id="cmp-kpis"></div>
@@ -1575,24 +1708,25 @@ recalc();
     $("cmp-bar-legend").innerHTML = ["First", "Second"].map((label, i) =>
       `<span><span class="swatch${i ? " b" : ""}"></span>${label}: ${esc(names[i])}</span>`).join("");
 
-    const chart = (title, key, list) => {
+    const chart = (title, key, list, info) => {
       const rows = list.map(k => [k, a[key][k] || 0, b[key][k] || 0]).filter(r => r[1] > 0.05 || r[2] > 0.05);
       const max = Math.max(1, ...rows.flatMap(r => [r[1], r[2]]));
       const bar = (k, v, i) => `<div class="bar-line" title="${k} - ${esc(names[i])}: ${v.toFixed(2)}%">
         <div class="bar-track"><div class="bar-fill ${i ? "b" : "a"}" style="width:${v / max * 100}%"></div></div>
         <span class="bar-val">${v.toFixed(1)}%</span></div>`;
-      return `<div><h3>${title}</h3>` + rows.map(([k, x, y]) =>
+      return `<div><h3>${title}${info ? infoButton(info, title.toLowerCase()) : ""}</h3>` + rows.map(([k, x, y]) =>
         `<div class="bar-row"><span>${k}</span><div>${bar(k, x, 0)}${bar(k, y, 1)}</div></div>`).join("") + "</div>";
     };
     // Single figures, the same as in the overview.
-    $("cmp-kpis").innerHTML = [["TER", "Blended TER"], ["Top 10 companies"], ["Dividends paid out"], ["Dividends reinvested"]]
-      .map(([k, label]) => `<div class="cmp-kpi"${k === "Top 10 companies" ? ` title="${TOP10_NOTE}"` : ""}><div class="label">${label || k}</div>` + [a, b].map((mix, i) =>
+    $("cmp-kpis").innerHTML = [["TER", "Blended TER", "blendedTer"], ["Top 10 companies", "Top 10 companies", "top10"],
+      ["Dividends paid out", "Dividends paid out", "paidOut"], ["Dividends reinvested", "Dividends reinvested", "reinvested"]]
+      .map(([k, label, info]) => `<div class="cmp-kpi"><div class="label">${label}${infoButton(info, label)}</div>` + [a, b].map((mix, i) =>
         `<div class="val" title="${esc(names[i])}"><span class="swatch${i ? " b" : ""}"></span>${percent2(mix.m[k])}</div>`).join("") + "</div>").join("");
 
     $("cmp-bars").innerHTML = chart("ETFs", "m", orderedEtfs().map(e => e.name)) +
-      chart("Regions", "reg", Object.keys(REGION_COLORS)) +
-      chart("Market cap", "m", ["Large cap", "Mid cap", "Small cap"]) +
-      chart("Sectors", "sec", Object.keys(SECTOR_COLORS));
+      chart("Regions", "reg", Object.keys(REGION_COLORS), "regions") +
+      chart("Market cap", "m", ["Large cap", "Mid cap", "Small cap"], "caps") +
+      chart("Sectors", "sec", Object.keys(SECTOR_COLORS), "sectors");
   }
 
   function draw() {
@@ -1611,7 +1745,7 @@ recalc();
         }).join("");
     };
     $("cmp-table").innerHTML = `<tr><th>Figure</th><th class="num">First</th>
-      <th class="num">Second</th><th class="num">Difference (points)</th></tr>` +
+      <th class="num">Second</th><th class="num">Difference (points)${infoButton("difference", "the difference")}</th></tr>` +
       group("ETF allocation", "m", orderedEtfs().filter(e => !HIDDEN.has(e.isin) || a.m[e.name] || b.m[e.name]).map(e => e.name)) +
       group("Costs, concentration and dividends", "m", ["TER", "Top 10 companies", "Dividends paid out", "Dividends reinvested"]) +
       group("Region split", "reg") +
@@ -1621,7 +1755,8 @@ recalc();
 
   sec.addEventListener("change", draw);
   document.addEventListener("input", draw);
-  document.addEventListener("click", draw);
+  // Not for the (i) buttons and their text: a redraw would replace the button that was just pressed.
+  document.addEventListener("click", ev => { if (!ev.target.closest(".info, #info-tip")) draw(); });
   new MutationObserver(fill).observe(document.querySelector(".presets"), { childList: true });
   fill();
 })();
