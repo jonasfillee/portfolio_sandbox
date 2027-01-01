@@ -73,8 +73,8 @@
   th { padding: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
   td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
   tbody tr:hover { background: #fafbfa; }
-  .num { text-align: right; white-space: nowrap; }
-  th, th.num { text-align: center; }  /* th.num is needed to win from .num */
+  .num { white-space: nowrap; }
+  th, .num, td input.alloc-num { text-align: center; }
   .etf-name { font-weight: 600; min-width: 170px; }
   .isin { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); margin-top: 1px; }
   .total-row { background: var(--brand-soft); font-weight: 700; }
@@ -381,6 +381,7 @@
     #allocation thead, #rebalance thead { display: none; }
     .figures-info { display: flex; align-items: center; padding: 4px 0; font-size: 0.84rem; color: var(--muted); }
     #allocation td, #rebalance td { padding: 0; border: none; text-align: left; }
+    td input.alloc-num { text-align: right; }  /* no column title to line up with here */
     #allocation td:first-child, #rebalance td:first-child { grid-column: 1 / -1; min-width: 0; }
     #allocation td.etf-name, #rebalance td.etf-name { padding: 2px 0 2px 14px; }
     #allocation .total-row, #rebalance .total-row { padding: 12px; border-radius: 10px; }
