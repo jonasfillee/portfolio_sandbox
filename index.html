@@ -1195,15 +1195,11 @@ const INFO = {
     "<p>Amounts are <b>not rounded</b> to whole shares, and trading costs and taxes are <b>not included</b>.</p>",
   rebAfter: "Value now, plus what is bought or minus what is sold.",
   rebAfterPct: "The share of each ETF in the total value after buying and selling. With Buy only on, it can differ from Target %.",
-  compare: labelList("First: the mix in the first menu.", "Second: the mix in the second menu.", "Current mix: what is set in Overview.",
-    "Benchmark: the MSCI ACWI IMI index (EUR), represented by 100% " + BENCHMARK.name + " (" + BENCHMARK.isin + ").") + "<p>Each mix is scaled to 100%.</p>" +
-    "<hr><p><b>What the index measures:</b> large, mid and small companies in 23 developed and 24 emerging markets, about 99% of the investable global stock market. " +
+  compare: labelList("First: the mix in the first menu.", "Second: the mix in the second menu.", "Current mix: what is set in Overview.") + "<p>Each mix is scaled to 100%.</p>" +
+    "<hr><p><b>Benchmark: MSCI ACWI IMI (EUR)</b></p>" +
+    "<p><b>What the benchmark measures:</b> large, mid and small companies in 23 developed and 24 emerging markets, about 99% of the investable global stock market. " +
     "Companies are weighted by the market value of their freely tradable shares.</p>" +
-    "<p><b>As a yardstick:</b> the index has no value or small-cap tilt of its own; small companies are in it at their market weight. " +
-    "For a globally diversified mix with a small-cap value tilt, differences from it mainly show the choices in the mix, including the tilt.</p>" +
-    "<p><b>What it does not show:</b> how small-cap value funds do against other small-cap value shares. That needs a small-cap value index.</p>" +
-    "<p>The comparison shows holdings, costs and dividends, not returns, and has no separate figure for value. " +
-    "The benchmark figures are those of the ETF, except dividends reinvested, which is the dividend yield of the index.</p>" +
+    "<p>It is represented by 100% " + BENCHMARK.name + " (" + BENCHMARK.isin + "). The benchmark figures are those of the ETF, except dividends reinvested, which is the dividend yield of the index.</p>" +
     "<hr><p>Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.</p>",
   difference: "<p><b>Second minus First</b>, in percentage points: from 20% to 25% is +5.00.</p>" +
     "<p>Worked out before rounding, so it can be 0.01 off from the figures shown.</p>"
