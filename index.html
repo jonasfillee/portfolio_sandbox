@@ -304,7 +304,10 @@
   .presets button.info.info { margin-left: -4px; }
   /* These take no room from the table and the tiles, so the page keeps its size: the icon sits in the space
      between two columns (the last column has room of its own), or in the corner of a tile. */
-  th:not(:last-child) button.info.info { margin: 0 -15px 0 2px; width: 13px; height: 13px; }
+  th:not(:last-child) button.info.info { margin: 0 0 0 2px; width: 13px; height: 13px; }
+  /* The icon's 15px come off the cell's padding, half on each side, so title and icon are centered together. */
+  th:not(:last-child):has(.info) { padding-left: 0.5px; padding-right: 0.5px; }
+  #overview th:not(:last-child):has(.info) { padding-left: 2.5px; padding-right: 2.5px; }
   /* For a fund it follows the ISIN, which is short enough to leave room; after the name it could hit the Hide button.
      The negative margins keep the line, and with it the page, as tall as without the icon. */
   .isin { white-space: nowrap; }
