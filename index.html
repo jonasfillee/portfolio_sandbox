@@ -608,11 +608,13 @@
 //   The Avantis funds have no index, so their figures are ESTIMATES for 2025 from [R6]: dividends received /
 //   average assets, where average assets = fees paid / TER.
 //   Global SCV: 10,990,095 / (1,746,350 / 0.39%) = 2.45%. Global Equity: 6,443,236 / (735,849 / 0.22%) = 1.93%.
+// - Objective: the text behind the (i) next to the fund name, a short version of the objective in the factsheet. All opened on 1 Jan 2027.
 
 const ETFS = [
   {
     name: "iShares Core MSCI World",
     isin: "IE00B4L5Y983",
+    objective: "The fund seeks to track the performance of the MSCI World Index, which covers large and mid-sized companies in 23 developed countries. According to the factsheet, this covers 85% of the listed equities in each country. The fund is accumulating.", // [F1] factsheet, 3 Dec 2026; company sizes: [K1], 15 Dec 2026
     ter: 0.20,      // [F1] factsheet, 30 Nov 2026; same on [M1] and [J1]
     paidOut: 0, reinvested: 1.58, // [X1] MSCI World index, 30 Nov 2026
     top10: 26.20,   // [M1] as of 23 Dec 2026 ([F1] and [J1]: 26.42 on 30 Nov 2026)
@@ -624,6 +626,7 @@ const ETFS = [
   {
     name: "iShares Core MSCI Europe",
     isin: "IE00B4K48X80",
+    objective: "The fund seeks to track the performance of the MSCI Europe index, which covers large and mid-sized companies in 15 developed countries in Europe. This is about 85% of the free float-adjusted market value of those stock markets. The fund is accumulating.", // [F2] factsheet, 3 Dec 2026; what the index covers: [X2], 30 Nov 2026
     ter: 0.12,      // [F2] factsheet, 30 Nov 2026; same on [M2] and [J2]
     paidOut: 0, reinvested: 2.91, // [X2] MSCI Europe index, 30 Nov 2026
     top10: 21.07,   // [M2] as of 24 Dec 2026 ([F2] and [J2]: 21.20 on 30 Nov 2026)
@@ -635,6 +638,7 @@ const ETFS = [
   {
     name: "iShares Core MSCI EM IMI",
     isin: "IE00BKM4GZ66",
+    objective: "The fund seeks to track the performance of the MSCI Emerging Markets Investable Market Index (USD), which covers large, mid and small companies from emerging markets countries. The fund is passive and accumulating.", // [F3] factsheet, 5 Dec 2026
     ter: 0.18,      // [F3] factsheet, 30 Nov 2026; same on [M3] and [J3]
     paidOut: 0, reinvested: 2.35, // [X3] MSCI EM IMI index, 30 Nov 2026
     top10: 30.94,   // [M3] as of 24 Dec 2026 ([F3] and [J3]: 31.61 on 30 Nov 2026)
@@ -646,6 +650,7 @@ const ETFS = [
   {
     name: "State Street SPDR MSCI USA SCV",
     isin: "IE00BSPLC413",
+    objective: "The fund seeks to track the performance of the MSCI USA Small Cap Value Weighted Index, which covers small companies in the United States. The index contains the shares of the MSCI USA Small Cap Index, but gives more weight to those with lower valuations. The fund is accumulating.", // [F4] factsheet, 30 Nov 2026
     ter: 0.30,      // [F4] factsheet, 30 Nov 2026; same on [M4] and [J4]
     paidOut: 0, reinvested: 1.90, // [F4] index dividend yield, 30 Nov 2026 ([P4]: 2.00 on 29 Dec 2026)
     top10: 6.61,    // [P4] sum of the ten listed weights, as of 29 Dec 2026 ([F4]: 6.02 on 30 Nov 2026; [M4] 5.54 and [J4] 5.55 are pre-rebalance)
@@ -657,6 +662,7 @@ const ETFS = [
   {
     name: "State Street SPDR MSCI Europe SCV",
     isin: "IE00BSPLC298",
+    objective: "The fund seeks to track the performance of the MSCI Europe Small Cap Value Weighted Index, which covers small companies in 15 developed European markets. The index starts from the MSCI Europe Small Cap Index and gives more weight to shares with lower valuations. The fund is accumulating.", // [F5] factsheet, 30 Nov 2026
     ter: 0.30,      // [F5] factsheet, 30 Nov 2026; same on [M5] and [J5]
     paidOut: 0, reinvested: 3.32, // [F5] index dividend yield, 30 Nov 2026 ([P5]: 3.60 on 29 Dec 2026)
     top10: 7.69,    // [P5] sum of the ten listed weights, as of 29 Dec 2026 ([F5]: 7.65 on 30 Nov 2026; [M5] 9.11 and [J5] 9.22 are pre-rebalance)
@@ -668,6 +674,7 @@ const ETFS = [
   {
     name: "Avantis Global SCV (AVWS)",
     isin: "IE0003R87OG3",
+    objective: "The fund seeks long-term capital growth by investing in shares of small companies in developed countries. It is actively managed and does not track an index; the MSCI World Small Cap Value is used for comparison only. It gives more weight to shares that the manager believes have lower valuations and higher profitability. The fund is accumulating.", // [F6] factsheet, 30 Nov 2026
     ter: 0.39,      // [F6] factsheet, 30 Nov 2026; same on [M6] and [J6]
     paidOut: 0, reinvested: 2.45, estimate: true, // [R6] ESTIMATE for calendar 2025, see the notes above
     top10: 6.13,    // [M6] as of 24 Dec 2026 ([F6]: 6.19 on 30 Nov 2026)
@@ -679,6 +686,7 @@ const ETFS = [
   {
     name: "Vanguard FTSE All-World (VWRL)",
     isin: "IE00B3RBWM25",
+    objective: "The fund seeks to track the performance of the FTSE All-World Index, which covers large and mid-sized companies in developed and emerging markets. It is passively managed and physically holds a representative sample of the shares in the index. Dividends are paid out quarterly.", // [F7] factsheet, 30 Nov 2026
     ter: 0.14,      // [F7] factsheet, 30 Nov 2026; same on [M7] and [J7]
     paidOut: 1.39, reinvested: 0, // [M7] 12-month yield, 29 Dec 2026, not yet counting the payment of 29 Dec 2026 (1.42 with it; [J7]: 1.00, appears to miss a payment)
     top10: 23.58,   // [M7] as of 30 Nov 2026 ([J7]: 23.36; [F7]: 24.7, counts both Alphabet share classes as one)
@@ -690,6 +698,7 @@ const ETFS = [
   {
     name: "Avantis Global Equity (AVWC)",
     isin: "IE000RJECXS5",
+    objective: "The fund seeks long-term capital growth by investing in large, mid and small companies in developed countries. It is actively managed and does not track an index; the MSCI World IMI is used for comparison only. It gives more weight to shares that the manager believes have lower valuations and higher profitability. The fund is accumulating.", // [F8] factsheet, 30 Nov 2026
     ter: 0.22,      // [F8] factsheet, 30 Nov 2026; same on [M8] and [J8]
     paidOut: 0, reinvested: 1.93, estimate: true, // [R6] ESTIMATE for calendar 2025, see the notes above
     top10: 19.11,   // [M8] as of 23 Dec 2026 ([F8]: 20.42 on 30 Nov 2026, counts both Alphabet share classes as one)
@@ -701,6 +710,7 @@ const ETFS = [
   {
     name: "State Street SPDR MSCI ACWI IMI",
     isin: "IE00B3YLTY66",
+    objective: "The fund seeks to track the stock market performance of developed and emerging markets. It follows the MSCI ACWI IMI index, which covers large, mid and small companies, weighted by the market value of their freely tradable shares. The fund is accumulating.", // [F9] factsheet, 30 Nov 2026
     ter: 0.17,      // [F9] factsheet, 30 Nov 2026; same on [P9], [M9] and [J9]
     paidOut: 0, reinvested: 1.71, // [X9] MSCI ACWI IMI index (EUR), 30 Nov 2026 ([F9] and [P9]: 1.69)
     top10: 20.98,   // [L9] sum of the ten largest lines, as of 30 Dec 2026 ([M9]: 21.20, [J9]: 21.30 on 30 Nov 2026)
@@ -727,7 +737,10 @@ const BENCHMARK = ETFS.find(e => e.isin === "IE00B3YLTY66");
 // [F8] Avantis, data 30 Nov 2026: https://res.avantisinvestors.com/docs/avantis-global-equity-ucits-etf-fact-sheet.pdf
 // [F9] State Street, data 30 Nov 2026: https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyi-gy.pdf
 //
-// MSCI index factsheets (PDF, dividend yield only)
+// Key information document (PDF, objective only)
+// [K1] iShares, 15 Dec 2026, opened 1 Jan 2027: https://www.blackrock.com/gls-download/literature/kiid/eu-priips-ishares-core-msci-world-ucits-etf-ie00b4l5y983-en.pdf
+//
+// MSCI index factsheets (PDF, dividend yield only; [X2] also for the objective)
 // [X1] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-world-index.pdf
 // [X2] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-europe-index.pdf
 // [X3] data 30 Nov 2026: https://www.msci.com/documents/10199/255599/msci-emerging-markets-imi-eur-net.pdf
@@ -1204,7 +1217,9 @@ const INFO = {
     "<p>It is represented by 100% " + BENCHMARK.name + " (" + BENCHMARK.isin + "). The benchmark figures are those of the ETF, except dividends reinvested, which is the dividend yield of the index.</p>" +
     "<hr><p>Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.</p>",
   difference: "<p><b>Second minus First</b>, in percentage points: from 20% to 25% is +5.00.</p>" +
-    "<p>Worked out before rounding, so it can be 0.01 off from the figures shown.</p>"
+    "<p>Worked out before rounding, so it can be 0.01 off from the figures shown.</p>",
+  // The objective of each fund, by ISIN.
+  ...Object.fromEntries(ETFS.map(e => [e.isin, `<p><b>${e.name}</b></p><p>${e.objective}</p>`]))
 };
 const infoButton = (key, label) =>
   `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="false">i</button>`;
@@ -1496,9 +1511,11 @@ function buildTable() {
   const tbody = document.getElementById("etf-rows");
   tbody.innerHTML = "";
   ETFS.forEach((e, i) => {
+    // The (i) stays on the same line as the last word of the name.
+    const nameWithInfo = e.name.replace(/\S+$/, word => `<span class="with-info">${word}${infoButton(e.isin, e.name)}</span>`);
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td class="etf-name"><button type="button" class="drag" draggable="true" title="Drag to reorder, or use the arrow keys" aria-label="Move ${e.name}">&#9776;</button><button type="button" class="hide-etf" onclick="setHidden([...HIDDEN, '${e.isin}'])" aria-label="Hide ${e.name}">Hide</button><span class="move"><button type="button" onclick="tapMove(this, true)" aria-label="Move ${e.name} up">&#9650;</button><button type="button" onclick="tapMove(this, false)" aria-label="Move ${e.name} down">&#9660;</button></span>${e.name}<span class="isin">${e.isin}</span></td>
+      <td class="etf-name"><button type="button" class="drag" draggable="true" title="Drag to reorder, or use the arrow keys" aria-label="Move ${e.name}">&#9776;</button><button type="button" class="hide-etf" onclick="setHidden([...HIDDEN, '${e.isin}'])" aria-label="Hide ${e.name}">Hide</button><span class="move"><button type="button" onclick="tapMove(this, true)" aria-label="Move ${e.name} up">&#9650;</button><button type="button" onclick="tapMove(this, false)" aria-label="Move ${e.name} down">&#9660;</button></span>${nameWithInfo}<span class="isin">${e.isin}</span></td>
       <td class="num">
         <input type="range" min="0" max="100" step="0.5" value="${e.alloc}" oninput="updateAlloc(${i}, this.value)" id="rng-${i}" />
         <input type="text" class="alloc-num" inputmode="decimal" autocomplete="off" value="${e.alloc}" oninput="typeAlloc(${i}, this)" onblur="updateAlloc(${i}, this.value)" onkeydown="if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); stepAlloc(${i}, event.key === 'ArrowUp' ? 0.5 : -0.5); this.dispatchEvent(new Event('input', { bubbles: true })); }" id="num-${i}" />
