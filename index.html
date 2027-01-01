@@ -167,6 +167,7 @@
   #etf-rows tr[data-etf="5"], #reb-rows tr[data-etf="5"] { --c: #008a17; }
   #etf-rows tr[data-etf="6"], #reb-rows tr[data-etf="6"] { --c: #8e24aa; }
   #etf-rows tr[data-etf="7"], #reb-rows tr[data-etf="7"] { --c: #d81b2a; }
+  #etf-rows tr[data-etf="8"], #reb-rows tr[data-etf="8"] { --c: #7b4a2e; }
   #etf-rows .etf-name, #reb-rows .etf-name { box-shadow: inset 5px 0 0 var(--c); padding-left: 16px; }
   /* Darkened a bit: with a light accent color the browser draws the slider track dark grey. */
   #etf-rows input[type="range"] { accent-color: color-mix(in srgb, var(--c) 72%, #000); }
@@ -582,7 +583,7 @@
 </div>
 
 <script>
-// ETF data, looked up from scratch on 30 Dec 2026 (Avantis Global Equity: 31 Dec 2026; the benchmark: 1 Jan 2027).
+// ETF data, looked up from scratch on 30 Dec 2026 (Avantis Global Equity: 31 Dec 2026; SPDR ACWI IMI: 1 Jan 2027).
 // Each value has a source key [..] (URLs are listed below the data) and an "as of" date:
 // the date of the portfolio data itself, not the date the page was opened.
 //
@@ -591,18 +592,18 @@
 //   Switzerland, Norway, Turkey); NA = United States + Canada; SA = Latin America, so it INCLUDES MEXICO;
 //   APAC = Japan + Australasia + Asia Developed + Asia Emerging; AF + ME = Middle East / Africa.
 // - Caps (Morningstar): large = giant + large, mid = medium, small = small + micro.
-// - Sectors: the iShares, Avantis and Vanguard rows and the benchmark use Morningstar sectors. The two SPDR small-cap
+// - Sectors: the iShares, Avantis, Vanguard and SPDR ACWI IMI rows use Morningstar sectors. The two SPDR small-cap
 //   value (SCV) rows use State Street's GICS sectors mapped to the same labels, so they are not strictly comparable with the rest.
 // - Why the SPDR SCV rows differ: both funds changed a lot in the late-November index rebalance. Morningstar and
 //   justETF (both dated 30 Nov 2026) still show the old portfolio, so State Street's own data is used.
 //   Only their caps come from Morningstar, because no other source publishes them.
-//   The benchmark (also an SPDR fund) was affected much less, so its regions, caps and sectors come from Morningstar.
+//   The SPDR ACWI IMI fund was affected much less, so its regions, caps and sectors come from Morningstar.
 // - Totals can be 0.01-0.02 off 100 because the sources round.
 // - Dividends: each ETF has "paidOut" (cash paid to you per year) and "reinvested" (kept in the fund), both as a
 //   % of price. For a distributing ETF, set paidOut to its published 12-month distribution yield and reinvested
 //   to 0. For an accumulating ETF, paidOut is 0 and reinvested is what the companies held pay, before
-//   withholding tax. The Vanguard fund is distributing; the other funds are accumulating ([M1], [M2], [M3] and
-//   [M5] show a 12-month yield of 0.00%; [M4], [M6] and [M8] leave it blank). Accumulating index funds show the yield
+//   withholding tax. The Vanguard fund is distributing; the other funds are accumulating ([M1], [M2], [M3],
+//   [M5] and [M9] show a 12-month yield of 0.00%; [M4], [M6] and [M8] leave it blank). Accumulating index funds show the yield
 //   of the index they track.
 //   The Avantis funds have no index, so their figures are ESTIMATES for 2025 from [R6]: dividends received /
 //   average assets, where average assets = fees paid / TER.
@@ -696,21 +697,22 @@ const ETFS = [
     caps: { large: 58.54, mid: 26.94, small: 14.52 }, // [M8] as of 23 Dec 2026
     sectors: { "Technology": 21.24, "Financial Services": 19.31, "Industrials": 13.23, "Consumer Cyclical": 11.10, "Healthcare": 9.41, "Communication Services": 6.81, "Consumer Defensive": 5.13, "Energy": 7.35, "Basic Materials": 4.38, "Utilities": 1.53, "Real Estate": 0.53 }, // [M8] as of 23 Dec 2026
     alloc: 0.0
+  },
+  {
+    name: "State Street SPDR MSCI ACWI IMI",
+    isin: "IE00B3YLTY66",
+    ter: 0.17,      // [F9] factsheet, 30 Nov 2026; same on [P9], [M9] and [J9]
+    paidOut: 0, reinvested: 1.71, // [X9] MSCI ACWI IMI index (EUR), 30 Nov 2026 ([F9] and [P9]: 1.69)
+    top10: 20.98,   // [L9] sum of the ten largest lines, as of 30 Dec 2026 ([M9]: 21.20, [J9]: 21.30 on 30 Nov 2026)
+    regions: { "EU (+UK)": 13.69, "NA": 66.69, "SA": 0.85, "APAC": 17.53, "AF + ME": 1.23 }, // [M9] as of 30 Nov 2026
+    caps: { large: 75.57, mid: 17.75, small: 6.67 }, // [M9] as of 30 Nov 2026
+    sectors: { "Technology": 28.18, "Financial Services": 16.41, "Industrials": 11.28, "Consumer Cyclical": 9.34, "Healthcare": 9.86, "Communication Services": 7.22, "Consumer Defensive": 5.12, "Energy": 4.21, "Basic Materials": 3.80, "Utilities": 2.36, "Real Estate": 2.22 }, // [M9] as of 30 Nov 2026
+    alloc: 0.0
   }
 ];
 
-// The benchmark in "Compare two mixes": this ETF stands for the MSCI ACWI IMI index (EUR).
-// It is not in ETFS, so it cannot be given an allocation and is not stored in presets.
-const BENCHMARK = {
-  name: "State Street SPDR MSCI ACWI IMI",
-  isin: "IE00B3YLTY66",
-  ter: 0.17,      // [F9] factsheet, 30 Nov 2026; same on [P9], [M9] and [J9]
-  paidOut: 0, reinvested: 1.71, // [X9] MSCI ACWI IMI index (EUR), 30 Nov 2026 ([F9] and [P9]: 1.69)
-  top10: 20.98,   // [L9] sum of the ten largest lines, as of 30 Dec 2026 ([M9]: 21.20, [J9]: 21.30 on 30 Nov 2026)
-  regions: { "EU (+UK)": 13.69, "NA": 66.69, "SA": 0.85, "APAC": 17.53, "AF + ME": 1.23 }, // [M9] as of 30 Nov 2026
-  caps: { large: 75.57, mid: 17.75, small: 6.67 }, // [M9] as of 30 Nov 2026
-  sectors: { "Technology": 28.18, "Financial Services": 16.41, "Industrials": 11.28, "Consumer Cyclical": 9.34, "Healthcare": 9.86, "Communication Services": 7.22, "Consumer Defensive": 5.12, "Energy": 4.21, "Basic Materials": 3.80, "Utilities": 2.36, "Real Estate": 2.22 } // [M9] as of 30 Nov 2026
-};
+// The benchmark in "Compare two mixes" is 100% of this ETF, which stands for the MSCI ACWI IMI index (EUR).
+const BENCHMARK = ETFS.find(e => e.isin === "IE00B3YLTY66");
 
 // Sources, all opened on 30 Dec 2026 ([F8], [M8] and [J8]: 31 Dec 2026; the keys ending in 9: 1 Jan 2027). "Data" = date of the source's latest portfolio update.
 //
@@ -1254,8 +1256,8 @@ document.addEventListener("scroll", ev => { if (infoFrom && ev.target !== infoTi
 window.addEventListener("resize", closeInfo);
 
 // The weight of the 10 largest companies in a mix, or null if a fund in the mix has no holdings data.
-function mixTop10(weightOf, funds = ETFS) {
-  const used = funds.filter(e => weightOf(e) > 0);
+function mixTop10(weightOf) {
+  const used = ETFS.filter(e => weightOf(e) > 0);
   if (used.some(e => !HOLDINGS.funds.includes(e.isin))) return null;
   const total = used.reduce((s, e) => s + weightOf(e), 0) || 1;
   const share = HOLDINGS.funds.map(isin => used.filter(e => e.isin === isin).reduce((s, e) => s + weightOf(e) / total, 0));
@@ -1906,8 +1908,8 @@ recalc();
     catch (e) { return presetList(); }
   }
 
-  // The benchmark is 100% of the BENCHMARK fund, which only takes part in this comparison.
-  const BENCH = "__benchmark__", FUNDS = [...ETFS, BENCHMARK];
+  // The benchmark is 100% of the BENCHMARK fund, whatever its allocation in the current mix is.
+  const BENCH = "__benchmark__";
 
   function fill() {
     ["A", "B"].forEach((s, i) => {
@@ -1925,11 +1927,11 @@ recalc();
 
   function stats(name) {
     const p = name === BENCH ? { weights: { [BENCHMARK.isin]: 100 } } : saved().find(p => p.name === name);
-    const w = FUNDS.map(e => p ? (p.weights[e.isin] || 0) : e === BENCHMARK ? 0 : effAlloc(e));
+    const w = ETFS.map(e => p ? (p.weights[e.isin] || 0) : effAlloc(e));
     const total = w.reduce((a, b) => a + b, 0) || 1;
     const out = { m: {}, reg: {}, sec: {} };
     const add = (obj, k, v) => obj[k] = (obj[k] || 0) + v;
-    FUNDS.forEach((e, i) => {
+    ETFS.forEach((e, i) => {
       const x = w[i] / total;
       add(out.m, "TER", e.ter * x);
       add(out.m, "Dividends paid out", e.paidOut * x);
@@ -1941,7 +1943,7 @@ recalc();
       for (const k in e.sectors) add(out.sec, k, e.sectors[k] * x);
       add(out.m, e.name, w[i] / total * 100);
     });
-    out.m["Top 10 companies"] = mixTop10(e => w[FUNDS.indexOf(e)], FUNDS);
+    out.m["Top 10 companies"] = mixTop10(e => w[ETFS.indexOf(e)]);
     return out;
   }
 
@@ -1967,7 +1969,7 @@ recalc();
       .map(([k, label, info]) => `<div class="cmp-kpi"><div class="label">${label}${infoButton(info, label)}</div>` + [a, b].map((mix, i) =>
         `<div class="val" title="${esc(names[i])}"><span class="swatch${i ? " b" : ""}"></span>${percent2(mix.m[k])}</div>`).join("") + "</div>").join("");
 
-    $("cmp-bars").innerHTML = chart("ETFs", "m", [...orderedEtfs(), BENCHMARK].map(e => e.name)) +
+    $("cmp-bars").innerHTML = chart("ETFs", "m", orderedEtfs().map(e => e.name)) +
       chart("Regions", "reg", Object.keys(REGION_COLORS), "regions") +
       chart("Market cap", "m", ["Large cap", "Mid cap", "Small cap"], "caps") +
       chart("Sectors", "sec", Object.keys(SECTOR_COLORS), "sectors");
@@ -1990,7 +1992,7 @@ recalc();
     };
     $("cmp-table").innerHTML = `<tr><th>Figure</th><th class="num">First</th>
       <th class="num">Second</th><th class="num">Difference (points)${infoButton("difference", "the difference")}</th></tr>` +
-      group("ETF allocation", "m", [...orderedEtfs(), BENCHMARK].filter(e => (e !== BENCHMARK && !HIDDEN.has(e.isin)) || a.m[e.name] || b.m[e.name]).map(e => e.name)) +
+      group("ETF allocation", "m", orderedEtfs().filter(e => !HIDDEN.has(e.isin) || a.m[e.name] || b.m[e.name]).map(e => e.name)) +
       group("Costs, concentration and dividends", "m", ["TER", "Top 10 companies", "Dividends paid out", "Dividends reinvested"]) +
       group("Region split", "reg") +
       group("Market cap", "m", ["Large cap", "Mid cap", "Small cap"]) +
