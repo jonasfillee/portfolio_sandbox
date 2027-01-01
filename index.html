@@ -326,8 +326,12 @@
   .move { display: none; }
   @media (pointer: coarse) {
     button.info.info { width: 18px; height: 18px; font-size: 12px; }
-    button.info.info::after { content: ""; position: absolute; inset: -10px -6px; }  /* a larger area to tap */
+    /* A larger area to tap. Less on the left, where a button, field or label can be right next to it. */
+    button.info.info::after { content: ""; position: absolute; inset: -10px -8px -10px -4px; }
     th button.info.info::after { inset: -10px -4px; }
+    /* After a tap the hover color stays, which would make a closed (i) look open. */
+    button.info.info[aria-expanded="false"]:hover { background: none; border-color: currentColor; color: var(--muted); }
+    #info-tip { overscroll-behavior: contain; }  /* at the end of a long text the page stays where it is */
     .drag { display: none; }
     .move { display: inline-flex; gap: 4px; float: right; margin-left: 6px; }
     .move button { width: 40px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--brand); font-size: 0.8rem; }
@@ -1236,6 +1240,8 @@ infoTip.id = "info-tip";
 infoTip.setAttribute("role", "status");  // screen readers read the text when it appears
 document.body.appendChild(infoTip);
 let infoFrom = null;  // the button whose text is open
+let infoWidth = 0;    // the page width when it was opened
+const TOUCH = matchMedia("(pointer: coarse)");
 
 function closeInfo() {
   if (!infoFrom) return;
@@ -1247,15 +1253,20 @@ function closeInfo() {
 // Below the button, or above it if there is more room there, and always inside the window. A text that fits on neither side scrolls.
 function placeInfo() {
   const zoom = +document.body.style.zoom || 1;  // the page is scaled with zoom, and so are the sizes set here
-  const width = document.documentElement.clientWidth, height = innerHeight, gap = 8;
+  // On a touch screen the visible part can be smaller than the window: zoomed in by pinching, or with the keyboard open.
+  const view = TOUCH.matches && window.visualViewport;
+  const width = view ? view.width : document.documentElement.clientWidth, height = view ? view.height : innerHeight;
+  const x = view ? view.offsetLeft : 0, y = view ? view.offsetTop : 0, gap = 8;
   const from = infoFrom.getBoundingClientRect();
-  if (!from.width || from.bottom < 0 || from.top > height) return closeInfo();
+  // Zoomed in on an iPhone, innerHeight is only the height of the visible part, so its place on the page counts too.
+  if (!from.width || from.bottom < 0 || from.top > Math.max(innerHeight, y + height)) return closeInfo();
   infoTip.style.maxWidth = Math.min(400, (width - 2 * gap) / zoom) + "px";
-  const below = height - from.bottom - 2 * gap, above = from.top - 2 * gap;
-  infoTip.style.maxHeight = Math.max(below, above) / zoom + "px";
+  const below = y + height - from.bottom - 2 * gap, above = from.top - y - 2 * gap;
+  infoTip.style.maxHeight = Math.min(height - 2 * gap, Math.max(below, above)) / zoom + "px";
   const box = infoTip.getBoundingClientRect();
-  const left = Math.max(gap, Math.min(width - box.width - gap, from.left + from.width / 2 - box.width / 2));
-  const top = box.height > below && above > below ? from.top - gap - box.height : from.bottom + gap;
+  const left = Math.max(x + gap, Math.min(x + width - box.width - gap, from.left + from.width / 2 - box.width / 2));
+  let top = box.height > below && above > below ? from.top - gap - box.height : from.bottom + gap;
+  if (view) top = Math.max(y + gap, Math.min(y + height - box.height - gap, top));  // the button can be outside the visible part
   infoTip.style.left = left / zoom + "px";
   infoTip.style.top = top / zoom + "px";
 }
@@ -1266,6 +1277,7 @@ document.addEventListener("click", ev => {
   closeInfo();
   if (!button || again) return;
   infoFrom = button;
+  infoWidth = document.documentElement.clientWidth;
   button.setAttribute("aria-expanded", true);
   infoTip.innerHTML = INFO[button.dataset.info];
   infoTip.scrollTop = 0;
@@ -1274,7 +1286,19 @@ document.addEventListener("click", ev => {
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeInfo(); });
 document.addEventListener("focusout", ev => { if (ev.relatedTarget) closeInfo(); });  // moved on with Tab
 document.addEventListener("scroll", ev => { if (infoFrom && ev.target !== infoTip) placeInfo(); }, true);
-window.addEventListener("resize", closeInfo);
+// iPhones and iPads send no click for a tap (finger or pen) on an empty part of the page. Scrolling doesn't count: it ends in pointercancel.
+document.addEventListener("pointerup", ev => {
+  if (ev.pointerType !== "mouse" && !ev.target.closest(".info, #info-tip")) closeInfo();
+});
+// On a phone the height also changes when the address bar slides away or the keyboard opens; then the box stays open.
+window.addEventListener("resize", () => {
+  if (!TOUCH.matches || document.documentElement.clientWidth !== infoWidth) return closeInfo();
+  requestAnimationFrame(() => { if (infoFrom) placeInfo(); });  // after the page itself has been resized
+});
+// The keyboard can also cover the page without resizing the window. Not while zoomed in: then the box would move while you read it.
+if (window.visualViewport) visualViewport.addEventListener("resize", () => {
+  if (infoFrom && TOUCH.matches && visualViewport.scale === 1) placeInfo();
+});
 
 // The weight of the 10 largest companies in a mix, or null if a fund in the mix has no holdings data.
 function mixTop10(weightOf) {
