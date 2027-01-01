@@ -70,10 +70,11 @@
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-  th { text-align: left; padding: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  th { padding: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
   td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
   tbody tr:hover { background: #fafbfa; }
   .num { text-align: right; white-space: nowrap; }
+  th, th.num { text-align: center; }  /* th.num is needed to win from .num */
   .etf-name { font-weight: 600; min-width: 170px; }
   .isin { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); margin-top: 1px; }
   .total-row { background: var(--brand-soft); font-weight: 700; }
