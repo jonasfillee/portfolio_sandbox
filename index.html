@@ -321,6 +321,9 @@
   #info-tip * + p, #info-tip * + ul { margin-top: 8px; }
   #info-tip li + li { margin-top: 3px; }
   #info-tip hr { margin: 9px 0; border: none; border-top: 1px solid var(--line-strong); }
+  #info-tip h4 { margin: 0; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-size: 0.84rem; }
+  #info-tip * + h4 { margin-top: 14px; }
+  .figures-info { display: none; }  /* only on phones, see below */
 
   /* Touch screens can't drag the row handle reliably, so they get up and down buttons instead. */
   .move { display: none; }
@@ -373,13 +376,9 @@
 
     #etf-rows, #reb-rows, #allocation table, #rebalance table, #allocation tfoot, #rebalance tfoot { display: block; }
     #allocation tr, #rebalance tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line-strong); }
-    /* The headings stay once above the cards, for their (i) buttons. */
-    #allocation thead, #rebalance thead { display: block; }
-    #allocation thead tr, #rebalance thead tr { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 10px; border: none; border-radius: 10px; background: var(--brand-soft); }
-    #allocation th, #rebalance th { padding: 4px 0; border: none; background: none; text-align: left; font-size: 0.74rem; white-space: normal; }
-    #allocation th button.info.info, #rebalance th button.info.info { width: 18px; height: 18px; margin: 0 0 0 5px; }
-    #allocation th:nth-child(-n+2), #rebalance th:first-child { display: none; }
-    #allocation th:last-child { grid-column: span 2; }
+    /* Every figure has its own label, so the headings are left out. One (i) above the cards has all their texts. */
+    #allocation thead, #rebalance thead { display: none; }
+    .figures-info { display: flex; align-items: center; padding: 4px 0; font-size: 0.84rem; color: var(--muted); }
     #allocation td, #rebalance td { padding: 0; border: none; text-align: left; }
     #allocation td:first-child, #rebalance td:first-child { grid-column: 1 / -1; min-width: 0; }
     #allocation td.etf-name, #rebalance td.etf-name { padding: 2px 0 2px 14px; }
@@ -499,6 +498,7 @@
         <button class="btn-normalize" onclick="normalizeWeights()">Auto-Normalize to 100%</button>
       </div>
     </div>
+    <div class="figures-info">About these figures<button type="button" class="info" data-info="figures" aria-label="About these figures" aria-expanded="false">i</button></div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -571,6 +571,7 @@
       <span class="with-info"><label>Amount to invest &euro; <input type="text" class="alloc-num money" id="reb-cash" inputmode="decimal" autocomplete="off"></label><button type="button" class="info" data-info="rebCash" aria-label="About the amount to invest" aria-expanded="false">i</button></span>
       <span class="with-info"><label><input type="checkbox" id="reb-buyonly" checked> Buy only, never sell</label><button type="button" class="info" data-info="rebBuyOnly" aria-label="About buy only" aria-expanded="false">i</button></span>
     </div>
+    <div class="figures-info">About these figures<button type="button" class="info" data-info="rebFigures" aria-label="About these figures" aria-expanded="false">i</button></div>
     <div class="table-wrap">
       <table>
         <thead><tr>
@@ -1231,6 +1232,13 @@ const INFO = {
   // The objective of each fund, by ISIN. A fund without one is left out and gets no (i).
   ...Object.fromEntries(ETFS.filter(hasObjective).map(e => [e.isin, `<p><b>${e.name}</b></p><p>${e.objective}</p>`]))
 };
+// On a phone the column headings are left out, and one (i) shows all their texts, each under the name of its column.
+const headingTexts = id => [...document.querySelectorAll(`#${id} thead .info`)].map(b => {
+  const text = INFO[b.dataset.info];
+  return `<h4>${b.previousSibling.textContent}</h4>` + (text.startsWith("<") ? text : `<p>${text}</p>`);
+}).join("");
+INFO.figures = headingTexts("allocation");
+INFO.rebFigures = headingTexts("rebalance");
 const infoButton = (key, label) =>
   `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="false">i</button>`;
 
