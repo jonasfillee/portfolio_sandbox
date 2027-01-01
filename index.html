@@ -304,6 +304,10 @@
   /* These take no room from the table and the tiles, so the page keeps its size: the icon sits in the space
      between two columns (the last column has room of its own), or in the corner of a tile. */
   th:not(:last-child) button.info.info { margin: 0 -15px 0 2px; width: 13px; height: 13px; }
+  /* For a fund it follows the ISIN, which is short enough to leave room; after the name it could hit the Hide button.
+     The negative margins keep the line, and with it the page, as tall as without the icon. */
+  .isin { white-space: nowrap; }
+  .isin button.info.info { margin: -5px 0 -5px 5px; }
   .side .kpi { position: relative; }
   .side .kpi button.info.info { position: absolute; top: 4px; right: 5px; margin: 0; }
   /* Fixed and outside the cards, so a scrolling table can't cut it off. The script sets its place. */
@@ -608,7 +612,8 @@
 //   The Avantis funds have no index, so their figures are ESTIMATES for 2025 from [R6]: dividends received /
 //   average assets, where average assets = fees paid / TER.
 //   Global SCV: 10,990,095 / (1,746,350 / 0.39%) = 2.45%. Global Equity: 6,443,236 / (735,849 / 0.22%) = 1.93%.
-// - Objective: the text behind the (i) next to the fund name, a short version of the objective in the factsheet. All opened on 1 Jan 2027.
+// - Objective: the text behind the (i) next to the ISIN, a short version of the objective in the factsheet. All opened on 1 Jan 2027.
+//   EVERY FUND NEEDS ONE, taken from its factsheet. Without it (absent, empty or "MISSING") the fund gets no (i) and the check fails.
 
 const ETFS = [
   {
@@ -1170,6 +1175,7 @@ const SECTOR_NOTE = "<p>What the companies in the mix do, weighted by allocation
 const CAP_NOTE = "<p>Company size, measured by total stock market value (<b>market cap</b>). The size groups are Morningstar's:</p>" +
   labelList("Large: includes giant companies.", "Small: includes micro companies.");
 const CHART_NOTE = "<hr><p>Parts of 0.05% or less are left out and the rest is scaled to 100%. Bar lengths are relative to the largest part.</p>";
+const hasObjective = e => typeof e.objective === "string" && !/^\s*(MISSING\s*)?$/i.test(e.objective);
 const INFO = {
   presets: "<p>A preset stores the allocations, which ETFs are hidden and the order of the ETFs. A hidden ETF is stored as 0%.</p>" +
     "<p>Presets are kept in this browser only. <b>Manage</b> can export them to a file and import them from one.</p>",
@@ -1218,8 +1224,8 @@ const INFO = {
     "<hr><p>Within each group, bar lengths are relative to the largest figure of the two mixes. Lines where both mixes have 0.05% or less are left out of the bars.</p>",
   difference: "<p><b>Second minus First</b>, in percentage points: from 20% to 25% is +5.00.</p>" +
     "<p>Worked out before rounding, so it can be 0.01 off from the figures shown.</p>",
-  // The objective of each fund, by ISIN.
-  ...Object.fromEntries(ETFS.map(e => [e.isin, `<p><b>${e.name}</b></p><p>${e.objective}</p>`]))
+  // The objective of each fund, by ISIN. A fund without one is left out and gets no (i).
+  ...Object.fromEntries(ETFS.filter(hasObjective).map(e => [e.isin, `<p><b>${e.name}</b></p><p>${e.objective}</p>`]))
 };
 const infoButton = (key, label) =>
   `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="false">i</button>`;
@@ -1511,11 +1517,9 @@ function buildTable() {
   const tbody = document.getElementById("etf-rows");
   tbody.innerHTML = "";
   ETFS.forEach((e, i) => {
-    // The (i) stays on the same line as the last word of the name.
-    const nameWithInfo = e.name.replace(/\S+$/, word => `<span class="with-info">${word}${infoButton(e.isin, e.name)}</span>`);
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td class="etf-name"><button type="button" class="drag" draggable="true" title="Drag to reorder, or use the arrow keys" aria-label="Move ${e.name}">&#9776;</button><button type="button" class="hide-etf" onclick="setHidden([...HIDDEN, '${e.isin}'])" aria-label="Hide ${e.name}">Hide</button><span class="move"><button type="button" onclick="tapMove(this, true)" aria-label="Move ${e.name} up">&#9650;</button><button type="button" onclick="tapMove(this, false)" aria-label="Move ${e.name} down">&#9660;</button></span>${nameWithInfo}<span class="isin">${e.isin}</span></td>
+      <td class="etf-name"><button type="button" class="drag" draggable="true" title="Drag to reorder, or use the arrow keys" aria-label="Move ${e.name}">&#9776;</button><button type="button" class="hide-etf" onclick="setHidden([...HIDDEN, '${e.isin}'])" aria-label="Hide ${e.name}">Hide</button><span class="move"><button type="button" onclick="tapMove(this, true)" aria-label="Move ${e.name} up">&#9650;</button><button type="button" onclick="tapMove(this, false)" aria-label="Move ${e.name} down">&#9660;</button></span>${e.name}<span class="isin">${e.isin}${hasObjective(e) ? infoButton(e.isin, e.name) : ""}</span></td>
       <td class="num">
         <input type="range" min="0" max="100" step="0.5" value="${e.alloc}" oninput="updateAlloc(${i}, this.value)" id="rng-${i}" />
         <input type="text" class="alloc-num" inputmode="decimal" autocomplete="off" value="${e.alloc}" oninput="typeAlloc(${i}, this)" onblur="updateAlloc(${i}, this.value)" onkeydown="if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); stepAlloc(${i}, event.key === 'ArrowUp' ? 0.5 : -0.5); this.dispatchEvent(new Event('input', { bubbles: true })); }" id="num-${i}" />
